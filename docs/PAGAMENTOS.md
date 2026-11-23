@@ -71,3 +71,9 @@ Quando o webhook confirma que o pedido **acabou de virar `paid`**, `lib/fulfillm
 - Registra em `swc_fulfillments` (um por pedido) e no histórico (`gubo_submitted` / `gubo_submit_failed`). Pedido vai para `production_pending`.
 - **Não paga a produção** (`POST /pedidos/{id}/pagar`): isso usa o saldo da conta Gubo e depende de decisão operacional.
 - Falha no envio não desfaz o pagamento; fica no histórico para novo envio.
+
+## Aviso por e-mail de pedido pago (23/11/2026, desligado até configurar)
+
+Quando o webhook confirma que um pedido acabou de virar `paid`, `lib/notify-server.js` envia um e-mail para a SWC via Resend com número do pedido, peças (cor, tamanho, SKU), frete, total, endereço e contato. Idempotente (`Idempotency-Key: swc-paid-<id>`); registra `owner_notified` no histórico. Falha no e-mail não afeta o pagamento.
+
+Variáveis no Vercel (Production): `RESEND_API_KEY` (começa com `re_`), `SWC_ORDER_NOTIFY_EMAIL` (destino; aceita vários separados por vírgula). Opcional: `SWC_ORDER_NOTIFY_FROM` depois de verificar um domínio na Resend.

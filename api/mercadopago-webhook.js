@@ -9,6 +9,7 @@ const crypto = require("crypto");
 const { getOrderStatus, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
 const { dbRpc, isConfigured: supabaseConfigured } = require("../lib/supabase-server");
 const { submitPaidOrder } = require("../lib/fulfillment-server");
+const { notifyPaidOrder } = require("../lib/notify-server");
 
 function respond(res, status, body) { return res.status(status).json(body); }
 
@@ -95,6 +96,9 @@ module.exports = async function handler(req, res) {
     // Pedido pago: envia para produção na Gubo (se SWC_GUBO_AUTO_SUBMIT=enabled). Falha aqui não
     // desfaz o pagamento; fica registrada no histórico do pedido para novo envio.
     if (result?.became_paid === true && result?.order_id) {
+      // Aviso por e-mail para a SWC (não bloqueia a resposta em caso de falha).
+      try { await notifyPaidOrder(result.order_id); }
+      catch (error) { console.error("owner_notify_failed", error?.status || null); }
       stage = "gubo";
       try { await submitPaidOrder(result.order_id); }
       catch (error) { console.error("gubo_submit_failed", error?.status || null, error?.code || null); }

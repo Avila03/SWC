@@ -26,6 +26,7 @@ module.exports = async function handler(req, res) {
     checkoutEnabled: false,
     ordersEnabled: false,
     testCheckoutEnabled: process.env.SWC_TEST_CHECKOUT === "enabled",
+    orderEmailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.SWC_ORDER_NOTIFY_EMAIL),
     nextStep: !accessTokenConfigured ? "configure_test_credentials" :
       !webhookSecretConfigured ? "configure_webhook_signature" : "implement_checkout"
   });
