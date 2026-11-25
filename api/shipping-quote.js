@@ -1,7 +1,8 @@
 // SWC — Cotação de frete Gubo em ambiente de teste.
 // Não cria, altera, paga ou cancela pedidos. Não expõe credenciais.
 // O catálogo e os SKUs disponíveis são validados novamente no servidor.
-const { availableVariants, quoteShipping } = require("../lib/gubo-server");
+const { quoteShipping } = require("../lib/gubo-server");
+const { shippingProxySku } = require("../lib/catalog-server");
 const { priceItems } = require("../lib/cart-server");
 const usage = new Map();
 
@@ -30,10 +31,10 @@ module.exports=async function handler(req,res) {
   if(priced.error)return respond(res,422,{error:priced.error});
   let stage="catalog";
   try {
-    const variants=await availableVariants(key);
-    if(priced.lines.some(x=>!variants.has(x.sku)))return respond(res,422,{error:"variant_unavailable"});
+    const proxy=shippingProxySku();
+    if(!proxy)return respond(res,503,{error:"shipping_not_configured"});
     stage="quote";
-    const quote=await quoteShipping(key,cep,priced.lines.map(l=>({sku:l.sku,quantidade:l.quantity})));
+    const quote=await quoteShipping(key,cep,[{sku:proxy,quantidade:priced.quantity}]);
     if(quote.state==="pending")return respond(res,202,{status:"pending",message:"Cotação em andamento. Tente novamente."});
     if(quote.state!=="ready"){
       return quote.reason==="quote_not_ready"

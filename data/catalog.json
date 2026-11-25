@@ -1,31 +1,39 @@
 {
-  "version": 1,
+  "version": 3,
+  "defaultSizes": [
+    "P",
+    "M",
+    "G"
+  ],
+  "shipping": {
+    "proxySku": "ES - Simbionte-PRET-M",
+    "note": "SKU da Gubo usado só para cotar frete; todas as peças são Camiseta Oversized."
+  },
   "collections": [
     {
       "id": "especimes",
       "name": "Espécimes"
     },
     {
-      "id": "colecao-02",
-      "name": "Coleção 02",
-      "status": "soon"
+      "id": "fixa",
+      "name": "Fixa"
     }
   ],
   "products": [
     {
       "id": "triade-x-verso",
       "name": "Tríade — X Verso",
-      "category": "Camisetas Oversized",
-      "description": "",
-      "priceCents": 14990,
-      "images": [],
-      "active": true,
-      "variants": [],
-      "source": "swc",
-      "productLinkStatus": "pending",
-      "guboProductCode": "P261111511",
       "collection": "especimes",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
       "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Preto",
+        "Branco",
+        "Verde Musgo"
+      ],
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
@@ -40,20 +48,23 @@
           "back": "/assets/pecas/triade-x-verso/verde-musgo-costas.webp",
           "front": "/assets/pecas/triade-x-verso/verde-musgo-frente.webp"
         }
-      }
+      },
+      "guboProductCode": "P261111511"
     },
     {
       "id": "sombra-viva",
       "name": "Sombra Viva",
-      "category": "Camisetas Oversized",
-      "description": "",
+      "collection": "especimes",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
       "priceCents": 14990,
       "priceStatus": "provisional",
-      "images": [],
       "active": true,
-      "variants": [],
-      "source": "swc",
-      "collection": "especimes",
+      "colors": [
+        "Preto",
+        "Branco",
+        "Verde Musgo"
+      ],
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
@@ -75,15 +86,17 @@
     {
       "id": "simbionte",
       "name": "Simbionte",
-      "category": "Camisetas Oversized",
-      "description": "",
+      "collection": "especimes",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
       "priceCents": 14990,
       "priceStatus": "provisional",
-      "images": [],
       "active": true,
-      "variants": [],
-      "source": "swc",
-      "collection": "especimes",
+      "colors": [
+        "Preto",
+        "Branco",
+        "Verde Musgo"
+      ],
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
@@ -104,15 +117,17 @@
     {
       "id": "fogo-selvagem",
       "name": "Fogo Selvagem",
-      "category": "Camisetas Oversized",
-      "description": "",
+      "collection": "especimes",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
       "priceCents": 14990,
       "priceStatus": "provisional",
-      "images": [],
       "active": true,
-      "variants": [],
-      "source": "swc",
-      "collection": "especimes",
+      "colors": [
+        "Preto",
+        "Branco",
+        "Verde Musgo"
+      ],
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
@@ -133,15 +148,17 @@
     {
       "id": "pantano-vivo",
       "name": "Pântano Vivo",
-      "category": "Camisetas Oversized",
-      "description": "",
+      "collection": "especimes",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
       "priceCents": 14990,
       "priceStatus": "provisional",
-      "images": [],
       "active": true,
-      "variants": [],
-      "source": "swc",
-      "collection": "especimes",
+      "colors": [
+        "Preto",
+        "Branco",
+        "Verde Musgo"
+      ],
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
@@ -157,36 +174,108 @@
           "front": "/assets/pecas/pantano-vivo/verde-musgo-frente.webp"
         }
       },
-      "lookbook": "/assets/pecas/pantano-vivo/conjunto.webp",
-      "guboProductCode": "ES - Pântano Vivo"
+      "guboProductCode": "ES - Pântano Vivo",
+      "lookbook": "/assets/pecas/pantano-vivo/conjunto.webp"
     },
     {
-      "id": "pantano",
-      "name": "pantano",
-      "category": "Camisetas",
-      "description": "",
+      "id": "all-in",
+      "name": "All In",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
       "priceCents": 14990,
-      "images": [],
-      "active": false,
-      "variants": [],
-      "source": "gubo-studio",
-      "productLinkStatus": "pending",
-      "guboProductCode": "P261111208",
-      "collection": "colecao-01"
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Preto",
+        "Cinza",
+        "Verde Musgo"
+      ],
+      "defaultColor": "Preto",
+      "imagesByColor": {
+        "Preto": {
+          "back": "/assets/pecas/all-in/preto-costas.webp",
+          "front": "/assets/pecas/all-in/preto-frente.webp"
+        },
+        "Cinza": {
+          "back": "/assets/pecas/all-in/cinza-costas.webp",
+          "front": "/assets/pecas/all-in/cinza-frente.webp"
+        },
+        "Verde Musgo": {
+          "back": "/assets/pecas/all-in/verde-musgo-costas.webp",
+          "front": "/assets/pecas/all-in/verde-musgo-frente.webp"
+        }
+      }
     },
     {
-      "id": "camiseta-oversized-a604793d",
-      "name": "Camiseta Oversized",
-      "category": "Camisetas Oversized",
-      "description": "",
+      "id": "anjo",
+      "name": "Anjo",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
       "priceCents": 14990,
-      "images": [],
-      "active": false,
-      "variants": [],
-      "source": "gubo-studio",
-      "productLinkStatus": "pending",
-      "guboProductCode": "P261111200",
-      "collection": "colecao-01"
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Cinza",
+        "Off-white"
+      ],
+      "defaultColor": "Off-white",
+      "imagesByColor": {
+        "Cinza": {
+          "back": "/assets/pecas/anjo/cinza-costas.webp",
+          "front": "/assets/pecas/anjo/cinza-frente.webp"
+        },
+        "Off-white": {
+          "back": "/assets/pecas/anjo/off-white-costas.webp",
+          "front": "/assets/pecas/anjo/off-white-frente.webp"
+        }
+      }
+    },
+    {
+      "id": "drag",
+      "name": "Drag",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Preto",
+        "Branco"
+      ],
+      "defaultColor": "Preto",
+      "imagesByColor": {
+        "Preto": {
+          "back": "/assets/pecas/drag/preto-costas.webp",
+          "front": "/assets/pecas/drag/preto-frente.webp"
+        },
+        "Branco": {
+          "back": "/assets/pecas/drag/branco-costas.webp",
+          "front": "/assets/pecas/drag/branco-frente.webp"
+        }
+      }
+    },
+    {
+      "id": "pit-stop-33",
+      "name": "Pit Stop 33",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Preto"
+      ],
+      "defaultColor": "Preto",
+      "imagesByColor": {
+        "Preto": {
+          "back": "/assets/pecas/pit-stop-33/preto-costas.webp",
+          "front": "/assets/pecas/pit-stop-33/preto-frente.webp"
+        }
+      }
     }
   ]
 }

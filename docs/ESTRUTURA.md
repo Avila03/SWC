@@ -9,3 +9,10 @@ Scripts do navegador: `swc-core.js` (sacola, catálogo, menu), `home.js`, `produ
 `POST /api/order-status` devolve só o estado do pedido e exige número do pedido + chave do checkout.
 
 Se um novo script inline for adicionado a uma página, atualizar o hash em `Content-Security-Policy` no `vercel.json`.
+
+## Catálogo próprio (25/11/2026)
+- `data/catalog.json` é a fonte única: coleções, peças, cores (dos mockups), tamanhos (`defaultSizes`: P, M, G), preço e fotos.
+- SKU da SWC: `SWC-<ID>-<COR>-<TAM>` (ex.: `SWC-ANJO-OFFW-M`). `guboProductCode` fica só como referência de produção.
+- Produção na Gubo é feita **manualmente** a partir do e-mail/pedido. O envio automático (`SWC_GUBO_AUTO_SUBMIT`) não deve ser ligado: os SKUs da SWC não existem na Gubo.
+- Frete: cotado na Gubo com `shipping.proxySku` (uma variante real de Camiseta Oversized) multiplicado pela quantidade. Se esse produto sair da Gubo, trocar o SKU no catálogo.
+- Nova peça: adicionar fotos em `public/assets/pecas/<id>/<cor>-costas.webp` e `<cor>-frente.webp` e uma entrada em `products`.

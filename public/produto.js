@@ -113,7 +113,7 @@
     const sheet = S.el("dl", "product-sheet p-sheet");
     const row = (t, v) => sheet.append(S.el("dt", "", t), S.el("dd", "", v));
     row("Peça", product.category || "SWC");
-    if (product.model) row("Modelo", product.model);
+    if (product.model && product.model !== product.category) row("Modelo", product.model);
     row("Cores", colors.join(", "));
     row("Tamanhos", sizesAll.join(" · "));
     row("Produção", "Sob demanda, feita pra você");

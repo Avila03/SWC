@@ -4,7 +4,8 @@
 // O retorno do navegador NUNCA confirma pagamento; a confirmação virá do webhook assinado.
 "use strict";
 
-const { availableVariants, quoteShipping } = require("../lib/gubo-server");
+const { quoteShipping } = require("../lib/gubo-server");
+const { shippingProxySku } = require("../lib/catalog-server");
 const { priceItems } = require("../lib/cart-server");
 const { dbRpc, dbRequest, isConfigured: supabaseConfigured } = require("../lib/supabase-server");
 const { createPixOrder, getOrder, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
@@ -119,10 +120,11 @@ module.exports = async function handler(req, res) {
   let stage = "catalog";
   try {
     // 1. Revalida variantes e frete diretamente na Gubo (preço do navegador é ignorado).
-    const variants = await availableVariants(guboKey);
-    if (priced.lines.some(l => !variants.has(l.sku))) return respond(res, 422, { error: "variant_unavailable" });
+    // 1. Frete recotado no servidor (modelo de referência na Gubo); preço do navegador é ignorado.
+    const proxy = shippingProxySku();
+    if (!proxy) return respond(res, 503, { error: "shipping_not_configured" });
     stage = "quote";
-    const quote = await quoteShipping(guboKey, input.cep, priced.lines.map(l => ({ sku: l.sku, quantidade: l.quantity })));
+    const quote = await quoteShipping(guboKey, input.cep, [{ sku: proxy, quantidade: priced.quantity }]);
     if (quote.state === "pending") return respond(res, 202, { status: "pending", error: "quote_pending" });
     if (quote.state !== "ready") return respond(res, 502, { error: "gubo_quote_failed" });
     const shipping = quote.options.find(o => o.service === input.service);
@@ -148,8 +150,8 @@ module.exports = async function handler(req, res) {
         gubo_product_code: l.productCode,
         gubo_variant_sku: l.sku,
         product_name: l.productName,
-        color_name: variants.get(l.sku).color,
-        size_label: variants.get(l.sku).size,
+        color_name: l.color,
+        size_label: l.size,
         quantity: l.quantity,
         unit_price_cents: l.unitPriceCents
       }))

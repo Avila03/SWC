@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const CART_KEY = "swc.cart.v1";
-  const CATALOG_KEY = "swc.catalog.v2";
+  const CATALOG_KEY = "swc.catalog.v3";
   const SIZE_ORDER = ["PP", "P", "M", "G", "GG", "XG", "XGG", "EG", "EGG"];
   const COLOR_HEX = {
     "preto": "#111111", "branco": "#F2F0EC", "offwhite": "#ECE5D6", "off-white": "#ECE5D6",
@@ -60,7 +60,7 @@
           .then(data => {
             const shaped = shape(data);
             // Só guarda catálogo completo (com variantes da Gubo); vale 5 minutos nesta aba.
-            if (data.source === "gubo") { try { sessionStorage.setItem(CATALOG_KEY, JSON.stringify({ t: Date.now(), d: shaped })); } catch (_) { /* ok */ } }
+            if (data.source === "swc") { try { sessionStorage.setItem(CATALOG_KEY, JSON.stringify({ t: Date.now(), d: shaped })); } catch (_) { /* ok */ } }
             return shaped;
           });
         let cached = null;
