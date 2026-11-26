@@ -276,6 +276,113 @@
           "front": "/assets/pecas/pit-stop-33/preto-frente.webp"
         }
       }
+    },
+    {
+      "id": "8-bits",
+      "name": "8 Bits",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Preto"
+      ],
+      "defaultColor": "Preto",
+      "imagesByColor": {
+        "Preto": {
+          "back": "/assets/pecas/8-bits/preto-costas.webp",
+          "front": "/assets/pecas/8-bits/preto-frente.webp"
+        }
+      }
+    },
+    {
+      "id": "different-frequencies-her",
+      "name": "Different Frequencies — Her",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Branco"
+      ],
+      "defaultColor": "Branco",
+      "imagesByColor": {
+        "Branco": {
+          "back": "/assets/pecas/different-frequencies-her/branco-costas.webp",
+          "front": "/assets/pecas/different-frequencies-her/branco-frente.webp"
+        }
+      },
+      "lookbook": "/assets/pecas/different-frequencies-her/conjunto.webp"
+    },
+    {
+      "id": "different-frequencies-him",
+      "name": "Different Frequencies — Him",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Branco"
+      ],
+      "defaultColor": "Branco",
+      "imagesByColor": {
+        "Branco": {
+          "back": "/assets/pecas/different-frequencies-him/branco-costas.webp",
+          "front": "/assets/pecas/different-frequencies-him/branco-frente.webp"
+        }
+      },
+      "lookbook": "/assets/pecas/different-frequencies-him/conjunto.webp"
+    },
+    {
+      "id": "making-smoke",
+      "name": "Making Smoke",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Branco"
+      ],
+      "defaultColor": "Branco",
+      "imagesByColor": {
+        "Branco": {
+          "back": "/assets/pecas/making-smoke/branco-costas.webp",
+          "front": "/assets/pecas/making-smoke/branco-frente.webp"
+        }
+      }
+    },
+    {
+      "id": "overdriver",
+      "name": "Overdriver",
+      "collection": "fixa",
+      "category": "Camiseta Oversized",
+      "model": "Camiseta Oversized",
+      "priceCents": 14990,
+      "priceStatus": "provisional",
+      "active": true,
+      "colors": [
+        "Preto",
+        "Branco"
+      ],
+      "defaultColor": "Preto",
+      "imagesByColor": {
+        "Preto": {
+          "back": "/assets/pecas/overdriver/preto-costas.webp",
+          "front": "/assets/pecas/overdriver/preto-frente.webp"
+        },
+        "Branco": {
+          "back": "/assets/pecas/overdriver/branco-costas.webp",
+          "front": "/assets/pecas/overdriver/branco-frente.webp"
+        }
+      }
     }
   ]
 }
