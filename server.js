@@ -165,6 +165,10 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url, "http://localhost"); } catch { res.statusCode = 400; return res.end(); }
   const pathname = url.pathname;
   applyHeaderRules(res, pathname);
+  // Igual ao Vercel: HSTS em toda resposta servida por HTTPS (o SSL da hospedagem informa via x-forwarded-proto).
+  if (String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https" || req.socket.encrypted) {
+    res.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+  }
 
   const api = pathname.match(/^\/api\/([a-z0-9-]+)\/?$/);
   if (api) return runApi(req, res, api[1], url);
