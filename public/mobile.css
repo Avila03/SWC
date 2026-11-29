@@ -1,0 +1,110 @@
+/* =====================================================================
+   SWC — Ajuste fino para celular (carregado por último em todas as páginas)
+   Objetivo: menos rolagem vazia, peça e preço à vista, toque confortável.
+   ===================================================================== */
+@media (max-width:760px){
+  /* Decoração que no celular só ocupa espaço */
+  .g-ghost-num,.g-root-node,.p-reflex,.product-reflex,.g-section .g-water{display:none!important}
+  .g-section{padding:64px 20px 60px}
+  .g-section h2{font-size:34px;margin-bottom:14px}
+  .g-lead{font-size:14px;line-height:1.7}
+  .g-kicker{margin-bottom:14px}
+
+  /* Cabeçalho */
+  .g-header{height:64px;padding:0 16px}
+  .g-brand img{height:40px}
+  .g-menu{width:42px;height:42px}
+
+  /* Abertura: compacta, a coleção aparece logo */
+  .g-hero{padding:40px 20px 52px;min-height:0}
+  .g-hero-frame{inset:12px 10px}
+  .g-emblem-wrap{width:min(176px,46vw)}
+  .g-emblem-reflex{display:none}
+  .g-connector{height:30px;margin:16px 0}
+  .g-hero-copy h1{font-size:clamp(32px,9vw,40px);line-height:1.08;margin-bottom:12px}
+  .g-hero-copy p{font-size:14px;line-height:1.6;margin-bottom:22px}
+  .g-hero .g-water{height:60px;opacity:.6}
+  .g-rail{padding:14px 12px;font-size:8px;letter-spacing:.2em;gap:8px;flex-wrap:wrap;row-gap:4px}
+
+  /* Abas de coleção: botões claros, rolagem lateral */
+  .g-tabs{gap:8px;margin:4px -20px 22px;padding:0 20px 2px;border-bottom:0}
+  .g-tab{font:500 15px var(--g-serif);padding:10px 18px;border:1px solid var(--g-hair);color:var(--g-mute);border-radius:999px}
+  .g-tab::after{display:none}
+  .g-tab[aria-selected="true"]{background:var(--g-gold);border-color:var(--g-gold);color:var(--g-deep)}
+  .g-tab small{display:none}
+
+  /* Cartões: 2 por linha, só o essencial */
+  .g-collection .g-products{gap:26px 12px!important}
+  .g-collection .product-label{display:none}
+  .g-collection .product-visual{aspect-ratio:4/5;height:auto}
+  .g-collection .product-info{padding-top:10px;gap:6px}
+  .g-collection .product-number{font-size:7.5px;letter-spacing:.18em}
+  .g-collection .product-info h3{font-size:16px;line-height:1.2;margin:4px 0 2px}
+  .card-cta{padding-top:8px;border-top:0}
+  .card-cta .g-link{display:none}
+  .card-dots{gap:6px}
+  .card-dots i{width:12px;height:12px}
+
+  /* Essência, Como funciona, Em breve */
+  .g-manifesto blockquote{margin-bottom:20px}
+  .g-manifesto blockquote p{font-size:28px;line-height:1.2}
+  .g-seal{width:64px;margin-top:30px}
+  .g-how-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-how-list li{padding:18px 16px;border-right:1px solid var(--g-hair);border-bottom:1px solid var(--g-hair)}
+  .g-how-list li:nth-child(2n){border-right:0}
+  .g-how-list li:nth-child(n+3){border-bottom:0}
+  .g-how-list h3{font-size:20px;margin:8px 0 6px}
+  .g-how-list p{font-size:12px;line-height:1.55}
+  .g-next h2{font-size:30px}
+  .g-next .g-lead{margin-bottom:24px}
+  .g-footer{padding:34px 20px}
+
+  /* Página da peça: foto, nome e preço na mesma tela */
+  .p-main{padding:14px 16px 56px}
+  .p-crumbs{margin-bottom:12px;font-size:8.5px;gap:8px}
+  .p-product{gap:18px}
+  .p-gallery{gap:10px}
+  .p-stage{aspect-ratio:1/1;outline-offset:-10px}
+  .p-num{top:18px;left:20px;font-size:11px}
+  .p-main-img{inset:5% 8% 5%;width:84%;height:90%}
+  .p-thumbs{gap:8px}
+  .p-thumb{width:64px;padding:5px 5px 6px;gap:4px;font-size:7px;letter-spacing:.16em}
+  .p-info{padding-top:0}
+  .p-kicker{margin:0 0 6px}
+  .p-title{font-size:34px;margin-bottom:8px}
+  .p-price{margin-bottom:4px}
+  .p-choice{padding:16px 0}
+  .p-buy{gap:10px}
+  .p-buy .p-btn-ghost{grid-column:1/-1}
+  .p-sheet{margin-top:22px}
+
+  /* Da mesma coleção: carrossel lateral em vez de lista enorme */
+  .p-more{padding-top:44px}
+  .p-more-grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:0 -16px;padding:4px 16px 8px;scrollbar-width:none}
+  .p-more-grid::-webkit-scrollbar{display:none}
+  .p-more-card{flex:0 0 42%;scroll-snap-align:start}
+  .p-more-card strong{font-size:16px}
+  .p-more-img{outline-offset:-7px}
+
+  /* Checkout */
+  .c-main{padding:26px 16px 60px}
+  .c-intro{margin-bottom:20px}
+  .c-intro h1{font-size:40px;margin-bottom:8px}
+  .c-layout{gap:18px}
+  .c-summary{padding:18px 18px 14px}
+  .c-summary .c-seal,.c-summary .c-quote-line{display:none}
+  .c-summary .g-kicker{margin-bottom:8px}
+  .c-summary:has(#c-mini:empty){display:none}
+  .c-step{padding:18px 0;scroll-margin-top:80px}
+  .c-step-head h2{font-size:24px}
+  .c-step-actions .p-btn,.c-quote{width:100%}
+  .p-btn:disabled{opacity:1;background:transparent;color:var(--g-mute);border-color:var(--g-hair)}
+  .c-header .g-link{font-size:9px;letter-spacing:.18em}
+}
+
+@media (max-width:360px){
+  .g-collection .product-info h3{font-size:14.5px}
+  .p-title{font-size:30px}
+  .g-how-list{grid-template-columns:1fr}
+  .g-how-list li{border-right:0!important;border-bottom:1px solid var(--g-hair)!important}
+}

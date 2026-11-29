@@ -188,7 +188,7 @@
       add.click();
     });
     bar.append(barText, barBtn); document.body.append(bar);
-    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting; }).observe(buy);
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting || e.boundingClientRect.top > 0; }).observe(buy); // só aparece depois de passar pelos botões de compra
 
     // Setas do teclado nos grupos de cor e tamanho
     [swatches, sizes].forEach(group => group.addEventListener("keydown", e => {
