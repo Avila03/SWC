@@ -4,6 +4,7 @@
 - `api/` — funções do servidor (catálogo, frete, checkout de teste, estado do pedido, webhook, readiness).
 - `lib/`, `data/`, `docs/` — só no servidor/repositório; não são mais servidos como arquivos do site.
 - `vercel.json` — cabeçalhos de segurança (CSP, nosniff, frame, referrer) e cache de `assets/`.
+- `server.js` — servidor Node para a Hostinger; reproduz o Vercel lendo os cabeçalhos do `vercel.json`. Ver `docs/HOSPEDAGEM.md`.
 
 Scripts do navegador: `swc-core.js` (sacola, catálogo, menu), `home.js`, `produto.js`, `checkout.js`, `gallery.js` (animações).
 `POST /api/order-status` devolve só o estado do pedido e exige número do pedido + chave do checkout.

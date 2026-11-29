@@ -1,0 +1,12 @@
+{
+  "name": "swamp-chill",
+  "private": true,
+  "description": "Loja Swamp Chill (SWC): site estático em public/ e funções em api/.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}
