@@ -1,13 +1,13 @@
 // SWC — Webhook do Mercado Pago (Checkout API / Orders).
 // 1. Valida a assinatura x-signature (HMAC-SHA256 com MP_WEBHOOK_SECRET).
 // 2. Ignora o corpo da notificação como fonte de verdade: reconsulta a order na API do Mercado Pago.
-// 3. Aplica a mudança no Supabase de forma atômica e idempotente (swc_apply_payment_update).
+// 3. Aplica a mudança no banco (MySQL) de forma atômica e idempotente (swc_apply_payment_update).
 // Nunca registra tokens, assinatura ou dados do pagador nos logs.
 "use strict";
 
 const crypto = require("crypto");
 const { getOrderStatus, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
-const { dbRpc, isConfigured: supabaseConfigured } = require("../lib/supabase-server");
+const { dbRpc, isConfigured: databaseConfigured } = require("../lib/db-server");
 const { submitPaidOrder } = require("../lib/fulfillment-server");
 const { notifyPaidOrder } = require("../lib/notify-server");
 
@@ -54,7 +54,7 @@ module.exports = async function handler(req, res) {
 
   const secret = process.env.MP_WEBHOOK_SECRET;
   // Sem segredo configurado: responde erro para o Mercado Pago tentar de novo mais tarde.
-  if (!secret || secret.length < 16 || !mpConfigured() || !supabaseConfigured()) {
+  if (!secret || secret.length < 16 || !mpConfigured() || !databaseConfigured()) {
     return respond(res, 503, { error: "webhook_not_configured" });
   }
 

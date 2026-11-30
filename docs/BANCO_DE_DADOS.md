@@ -1,5 +1,23 @@
 # SWC — Banco de dados e checkout
 
+## Situação atual (30/11/2026): MySQL do Hostinger
+
+O banco saiu do Supabase e foi para o **MySQL do Hostinger** (mesma conta da hospedagem), usado pela loja e pelo SWC Central.
+
+- Tabelas da loja: `db/loja.sql`, criadas pelo próprio app ao subir (idempotente).
+- Acesso: `lib/db-server.js` (mesma interface de antes: `dbRequest` e `dbRpc`). Lista branca das seis tabelas `swc_*`.
+- As funções transacionais `swc_create_order`, `swc_record_payment` e `swc_apply_payment_update` agora são transações em Node,
+  com as mesmas regras e os mesmos códigos de erro (`subtotal_mismatch`, `amount_mismatch` etc.).
+- Pedido de **produção** pago gera aviso em `central_avisos_site` para o SWC Central (antes era um gatilho no Postgres).
+- Credenciais só em variáveis de ambiente do Node no hPanel: `DB_HOST` (127.0.0.1), `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
+  `SUPABASE_URL` e `SUPABASE_SECRET_KEY` não são mais usadas.
+- O projeto Supabase `sclerlfknowmjwceehwh` ficou intacto como cópia de segurança do que existia até a mudança.
+
+O histórico abaixo descreve a fase Supabase/Vercel.
+
+---
+
+
 ## Projeto
 
 - Supabase: https://supabase.com/dashboard/project/sclerlfknowmjwceehwh

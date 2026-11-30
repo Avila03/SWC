@@ -1,5 +1,5 @@
 // SWC — Checkout Pix em AMBIENTE DE TESTE.
-// Cria o pedido no Supabase (transacional e idempotente) e gera a cobrança Pix de teste no Mercado Pago.
+// Cria o pedido no banco (MySQL) (transacional e idempotente) e gera a cobrança Pix de teste no Mercado Pago.
 // Desligado por padrão: só responde quando SWC_TEST_CHECKOUT=enabled no Vercel.
 // O retorno do navegador NUNCA confirma pagamento; a confirmação virá do webhook assinado.
 "use strict";
@@ -7,7 +7,7 @@
 const { quoteShipping } = require("../lib/gubo-server");
 const { shippingProxySku } = require("../lib/catalog-server");
 const { priceItems } = require("../lib/cart-server");
-const { dbRpc, dbRequest, isConfigured: supabaseConfigured } = require("../lib/supabase-server");
+const { dbRpc, dbRequest, isConfigured: databaseConfigured } = require("../lib/db-server");
 const { createPixOrder, getOrder, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
 
 const UF = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
@@ -105,7 +105,7 @@ module.exports = async function handler(req, res) {
   // Trava principal: sem a flag explícita, nenhum pedido é criado.
   if (process.env.SWC_TEST_CHECKOUT !== "enabled") return respond(res, 503, { error: "checkout_disabled" });
   const guboKey = process.env.GUBO_ORDERS_API_KEY;
-  if (!guboKey || !guboKey.startsWith("gubo_test_") || !supabaseConfigured() || !mpConfigured()) {
+  if (!guboKey || !guboKey.startsWith("gubo_test_") || !databaseConfigured() || !mpConfigured()) {
     return respond(res, 503, { error: "test_mode_not_configured" });
   }
   if (limited(req)) return respond(res, 429, { error: "too_many_requests" });
@@ -130,7 +130,7 @@ module.exports = async function handler(req, res) {
     const shipping = quote.options.find(o => o.service === input.service);
     if (!shipping) return respond(res, 409, { error: "shipping_option_changed" });
 
-    // 2. Pedido transacional e idempotente no Supabase.
+    // 2. Pedido transacional e idempotente no banco (MySQL).
     stage = "order";
     const order = await dbRpc("swc_create_order", {
       idempotency_key: input.idempotencyKey,

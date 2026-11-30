@@ -2,7 +2,7 @@
 // Exige o número do pedido E a chave de idempotência do checkout (um UUID que só o navegador
 // de quem criou o pedido conhece). Devolve apenas o estado; nenhum dado pessoal.
 "use strict";
-const { dbRequest, isConfigured } = require("../lib/supabase-server");
+const { dbRequest, isConfigured } = require("../lib/db-server");
 const usage = new Map();
 
 function limited(req) {

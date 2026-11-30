@@ -1,6 +1,6 @@
 # Hospedagem na Hostinger (Node.js) — 29/11/2026
 
-O site roda igual ao Vercel através do `server.js` (sem dependências): serve `public/`, aplica os
+O site roda igual ao Vercel através do `server.js` (única dependência: `mysql2`): serve `public/`, aplica os
 cabeçalhos do `vercel.json` (CSP, segurança, cache de `assets/`), executa `api/*.js` e usa `404.html`.
 `lib/`, `data/`, `docs/` e `api/*.js` nunca são servidos como arquivos.
 
@@ -8,7 +8,7 @@ cabeçalhos do `vercel.json` (CSP, segurança, cache de `assets/`), executa `api
 1. Sites → Adicionar site → **Node.js Web App** → **Importar repositório Git** → `Avila03/SWC`, branch `main`.
 2. Versão do Node: **22** (mínimo 20.12). Comando de build: nenhum. Comando de início: `npm start`. Arquivo de entrada: `server.js`.
 3. Variáveis de ambiente — copiar do Vercel (mesmos nomes e valores; criar direto no painel, nunca pelo chat):
-   - `SUPABASE_URL`, `SUPABASE_SECRET_KEY`
+   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (banco MySQL do Hostinger; já configuradas)
    - `MP_TEST_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`
    - `GUBO_ORDERS_API_KEY` (e `GUBO_API_KEY` se existir)
    - `SWC_TEST_CHECKOUT=enabled`

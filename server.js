@@ -1,5 +1,5 @@
 // SWC — Servidor Node para hospedagem própria (Hostinger).
-// Reproduz o comportamento do Vercel sem dependências externas:
+// Reproduz o comportamento do Vercel (única dependência: mysql2, para o banco):
 // - arquivos de public/ com os mesmos cabeçalhos do vercel.json (CSP, segurança, cache de assets);
 // - funções de api/*.js com req.query, req.body, res.status().json() e res.send();
 // - 404.html para rotas inexistentes.
@@ -184,6 +184,10 @@ const server = http.createServer(async (req, res) => {
 server.keepAliveTimeout = 65000;
 server.headersTimeout = 66000;
 server.requestTimeout = 30000;
+
+// Banco: cria as tabelas da loja (se faltarem) logo ao subir, para o primeiro pedido não esperar.
+const db = require("./lib/db-server");
+if (db.isConfigured()) db.garantirEstrutura().then(() => console.log("Banco da loja pronto")).catch(e => console.error("Banco da loja indisponível", e && e.code));
 
 const port = Number(process.env.PORT) || 3000;
 server.listen(port, () => console.log("SWC no ar na porta " + port));
