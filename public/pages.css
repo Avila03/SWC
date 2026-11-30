@@ -257,3 +257,8 @@ a.product-visual{display:block}
 .p-thumb img{background:radial-gradient(circle at 50% 42%,#1f4d30,#0d2a19 80%)}
 .p-soon{margin:22px 0 0;padding:18px;border:1px dashed rgba(176,151,50,.55);font:italic 17px/1.5 var(--g-serif);color:var(--g-ivory)}
 .p-sticky.is-off{display:none!important}
+
+/* Pagamento: escolha Pix / cartão e o formulário do Mercado Pago */
+.c-methods{margin-bottom:16px}
+.c-option[hidden],.c-card-box[hidden],.c-step-actions[hidden]{display:none}
+.c-card-box{margin-top:6px;min-height:120px}

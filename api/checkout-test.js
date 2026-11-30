@@ -10,7 +10,9 @@ const { quoteShipping } = require("../lib/gubo-server");
 const { shippingProxySku } = require("../lib/catalog-server");
 const { priceItems } = require("../lib/cart-server");
 const { dbRpc, dbRequest, isConfigured: databaseConfigured } = require("../lib/db-server");
-const { createPixOrder, getOrder, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
+const crypto = require("crypto");
+const { createPixOrder, createCardOrder, getOrder, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
+const { aplicarOrder } = require("../lib/pagamentos");
 
 const UF = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
 const usage = new Map();
@@ -80,7 +82,34 @@ function validateInput(input) {
     ? input.shippingService : null;
   if (!service) return { error: "invalid_shipping_service" };
 
-  return { idempotencyKey, name, email, phone, cpf, cep, address, service, items: input.items };
+  const method = input.method === "card" ? "card" : "pix";
+  let card = null;
+  if (method === "card") {
+    const c = input.card || {};
+    const installments = Number(c.installments);
+    if (typeof c.token !== "string" || !/^[A-Za-z0-9_-]{8,200}$/.test(c.token) ||
+        typeof c.paymentMethodId !== "string" || !/^[a-z_]{2,30}$/.test(c.paymentMethodId) ||
+        !["credit_card", "debit_card"].includes(c.paymentTypeId) ||
+        !Number.isInteger(installments) || installments < 1 || installments > 12) return { error: "invalid_card" };
+    card = { token: c.token, paymentMethodId: c.paymentMethodId, paymentTypeId: c.paymentTypeId, installments };
+  }
+
+  return { idempotencyKey, name, email, phone, cpf, cep, address, service, items: input.items, method, card };
+}
+
+// Mensagem para o cliente a partir do motivo da recusa do cartão (sem dados do cartão).
+function motivoRecusa(detalhe) {
+  const d = String(detalhe || "");
+  if (/insufficient_amount/.test(d)) return "Saldo ou limite insuficiente. Tente outro cartão ou pague com Pix.";
+  if (/bad_filled_security_code/.test(d)) return "Código de segurança incorreto. Confira e tente de novo.";
+  if (/bad_filled_date/.test(d)) return "Validade do cartão incorreta. Confira e tente de novo.";
+  if (/bad_filled/.test(d)) return "Algum dado do cartão está incorreto. Confira e tente de novo.";
+  if (/call_for_authorize/.test(d)) return "O banco pediu autorização. Ligue para o seu banco ou use outro cartão.";
+  if (/card_disabled/.test(d)) return "Cartão desabilitado. Ative com o seu banco ou use outro cartão.";
+  if (/duplicated_payment/.test(d)) return "Esse pagamento já foi feito. Confira seu e-mail antes de tentar de novo.";
+  if (/max_attempts/.test(d)) return "Limite de tentativas atingido. Use outro cartão ou pague com Pix.";
+  if (/high_risk|blacklist/.test(d)) return "Pagamento recusado por segurança. Tente outro cartão ou pague com Pix.";
+  return "Pagamento recusado. Confira os dados, tente outro cartão ou pague com Pix.";
 }
 
 function pixResponse(order, pix, env) {
@@ -176,6 +205,30 @@ const handlerFor = (env) => async function handler(req, res) {
       }))
     });
 
+    // 3b. Cartão: cobra na hora (o token vale uma vez; cada tentativa tem chave própria).
+    if (input.method === "card") {
+      if (order.status !== "draft" && order.status !== "awaiting_payment") return respond(res, 409, { error: "order_already_processed", orderReference: order.order_reference });
+      stage = "card";
+      const [firstName, ...rest] = input.name.split(" ");
+      const tentativa = "swc-card-" + order.order_id + "-" + crypto.createHash("sha256").update(input.card.token).digest("hex").slice(0, 16);
+      const r = await createCardOrder({
+        environment: env, idempotencyKey: tentativa, externalReference: order.order_reference, totalCents: order.total_cents,
+        payer: { email: input.email, firstName, lastName: rest.join(" "), cpf: input.cpf }, card: input.card
+      });
+      stage = "record";
+      await dbRpc("swc_record_payment", {
+        order_id: order.order_id, amount_cents: order.total_cents, idempotency_key: tentativa, method: "card",
+        provider_order_id: r.id, provider_payment_id: r.paymentId
+      });
+      stage = "apply";
+      const aplicado = await aplicarOrder(r, { eventType: "card_checkout" });
+      const st = aplicado.paymentStatus;
+      console.log("checkout_cartao", env, st, r.paymentStatusDetail || r.statusDetail || "");
+      if (st === "approved") return respond(res, 201, { status: "paid", method: "card", orderReference: order.order_reference, totalCents: order.total_cents });
+      if (st === "pending" || st === "in_process") return respond(res, 202, { status: "in_process", method: "card", orderReference: order.order_reference, totalCents: order.total_cents });
+      return respond(res, 402, { error: "card_rejected", message: motivoRecusa(r.paymentStatusDetail || r.statusDetail), orderReference: order.order_reference });
+    }
+
     // 3. Repetição da mesma chave: devolve o Pix já existente em vez de cobrar de novo.
     if (!order.created && order.status !== "draft") {
       if (order.status !== "awaiting_payment") return respond(res, 409, { error: "order_already_processed", orderReference: order.order_reference });
@@ -213,6 +266,9 @@ const handlerFor = (env) => async function handler(req, res) {
     // Sem dados pessoais nos logs: só etapa e códigos curtos.
     console.error(env === "production" ? "checkout_failed" : "checkout_test_failed", stage, error?.message, error?.status || null, error?.code || null);
     if (error?.name === "AbortError") return respond(res, 504, { error: "upstream_timeout", phase: stage });
+    if (stage === "card" && error?.message === "mp_card_failed" && error.status >= 400 && error.status < 500) {
+      return respond(res, 402, { error: "card_rejected", message: "Não foi possível processar o cartão. Confira os dados ou pague com Pix." });
+    }
     return respond(res, 502, { error: "checkout_failed", phase: stage, code: error?.code || null });
   }
 };

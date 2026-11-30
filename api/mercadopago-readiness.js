@@ -26,6 +26,9 @@ module.exports = async function handler(req, res) {
     liveAccessTokenConfigured: liveTokenConfigured,
     webhookSecretConfigured,
     checkoutEnabled: require("./checkout-test").modoLigado("production"),
+    // chave PÚBLICA do Mercado Pago (feita para o navegador); só aparece com o checkout real ligado
+    cardPublicKey: require("./checkout-test").modoLigado("production") ? require("../lib/mercadopago-server").publicKey("production") : null,
+    testCardPublicKey: require("./checkout-test").modoLigado("test") ? require("../lib/mercadopago-server").publicKey("test") : null,
     ordersEnabled: false,
     testCheckoutEnabled: process.env.SWC_TEST_CHECKOUT === "enabled",
     orderEmailConfigured: require("../lib/notify-server").enabled(),

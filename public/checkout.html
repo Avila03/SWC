@@ -92,13 +92,14 @@
         <section class="c-step" data-step="4" aria-labelledby="s4">
           <header class="c-step-head"><span class="c-step-n">04</span><h2 id="s4">Pagamento</h2></header>
           <div class="c-step-body">
-            <div class="c-pix-card">
-              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 44 24 24 44 4 24Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 24h16M24 16v16" stroke="currentColor" stroke-width="2"/></svg>
-              <div><strong>Pix</strong><span>Aprovação na hora. O QR Code vale por 30 minutos.</span></div>
+            <div class="c-options c-methods" id="c-methods" role="radiogroup" aria-label="Forma de pagamento">
+              <label class="c-option"><input type="radio" name="pay" value="pix" checked><span class="c-option-t"><strong>Pix</strong><small>Aprovação na hora. O QR Code vale por 30 minutos.</small></span><b></b></label>
+              <label class="c-option" id="c-card-opt" hidden><input type="radio" name="pay" value="card"><span class="c-option-t"><strong>Cartão de crédito ou débito</strong><small>Em até 12x, conforme o seu cartão. Os dados do cartão vão direto para o Mercado Pago.</small></span><b></b></label>
             </div>
             <label class="c-consent"><input type="checkbox" id="f-consent"> Autorizo o uso destes dados para criar e entregar o meu pedido.</label>
             <p class="c-msg" id="c-pay-msg" role="status"></p>
-            <div class="c-step-actions"><button type="button" class="p-btn c-pay" id="c-pay">Gerar Pix</button></div>
+            <div class="c-step-actions" id="c-pix-actions"><button type="button" class="p-btn c-pay" id="c-pay">Gerar Pix</button></div>
+            <div class="c-card-box" id="c-card" hidden><div id="cardPaymentBrick_container"></div></div>
             <div class="c-result" id="c-result" hidden></div>
           </div>
         </section>

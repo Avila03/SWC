@@ -17,11 +17,15 @@
   let attempt = { key: null, fp: null };
   let testEnabled = false;  // algum modo de pagamento ligado (produção ou teste)
   let endpoint = "/api/checkout";
+  let cardKey = null;       // chave pública do Mercado Pago (cartão); null = só Pix
+  let payMethod = "pix";
+  let brick = null, brickAmount = null;
   let busy = false;
 
   const ERR = {
     checkout_disabled: "O pagamento ainda não está disponível.",
     consent_required: "Marque a autorização para continuar.",
+    invalid_card: "Confira os dados do cartão.",
     invalid_name: "Informe nome e sobrenome.", invalid_email: "Confira o e-mail.",
     invalid_phone: "Confira o telefone com DDD.", invalid_cpf: "Confira o CPF.",
     invalid_cep: "Confira o CEP.", invalid_address: "Confira o endereço.",
@@ -104,6 +108,7 @@
   }
   function go(step) {
     current = step;
+    if (step === 4 && payMethod === "card") setTimeout(montarCartao, 0);
     document.querySelectorAll(".c-step").forEach(sec => {
       const n = Number(sec.dataset.step);
       sec.classList.toggle("is-open", n === step);
@@ -265,9 +270,9 @@
     if (d.pix?.ticketUrl) { const a = S.el("a", "g-link", "Abrir instruções do Pix →"); a.href = d.pix.ticketUrl; a.target = "_blank"; a.rel = "noopener noreferrer"; box.append(a); }
     box.append(S.el("p", "c-note", "Total " + S.money(d.totalCents) + ". Assim que o pagamento for confirmado, seu pedido segue para produção."));
     box.hidden = false;
-    document.querySelector(".c-pix-card").hidden = true;
+    $("#c-methods").hidden = true; $("#c-card").hidden = true;
     document.querySelector(".c-consent").hidden = true;
-    $("#c-pay").closest(".c-step-actions").hidden = true;
+    $("#c-pix-actions").hidden = true;
     S.writeCart([]); // o pedido já foi criado; a sacola recomeça
     document.querySelectorAll(".c-edit").forEach(b => { b.hidden = true; b.disabled = true; });
     const status = S.el("p", "c-status", "Aguardando o pagamento…"); status.setAttribute("role", "status");
@@ -300,6 +305,96 @@
     setTimeout(tick, 6000);
   }
 
+  // ---------- Cartão (Card Payment Brick do Mercado Pago) ----------
+  const totalCents = () => lines().reduce((t, l) => t + l.product.priceCents * l.quantity, 0) + (service ? service.priceCents : 0);
+  function carregarSdk() {
+    if (window.MercadoPago) return Promise.resolve();
+    return new Promise((ok, erro) => {
+      const sc = document.createElement("script"); sc.src = "https://sdk.mercadopago.com/js/v2";
+      sc.onload = ok; sc.onerror = () => erro(new Error("sdk")); document.head.append(sc);
+    });
+  }
+  async function desmontarCartao() { if (brick) { try { await brick.unmount(); } catch (_) {} brick = null; brickAmount = null; } }
+  async function montarCartao() {
+    const msg = $("#c-pay-msg");
+    if (!cardKey || payMethod !== "card") return;
+    if (!validateShipping()) return go(2);
+    if (!validateData()) return go(3);
+    const total = totalCents();
+    if (brick && brickAmount === total) return;
+    await desmontarCartao();
+    try { await carregarSdk(); } catch (_) { msg.textContent = "Não foi possível carregar o pagamento com cartão. Use o Pix ou tente de novo."; return; }
+    const mp = new window.MercadoPago(cardKey, { locale: "pt-BR" });
+    brickAmount = total;
+    brick = await mp.bricks().create("cardPayment", "cardPaymentBrick_container", {
+      initialization: { amount: total / 100, payer: { email: val("#f-email") } },
+      customization: { paymentMethods: { maxInstallments: 12 }, visual: { style: { theme: "dark" } } },
+      callbacks: {
+        onReady: () => {},
+        onError: (e) => { console.error("brick", e?.type || e); },
+        onSubmit: (formData, additionalData) => pagarComCartao(formData, additionalData)
+      }
+    });
+  }
+  async function pagarComCartao(formData, additionalData) {
+    const msg = $("#c-pay-msg");
+    if (!$("#f-consent").checked) { msg.textContent = ERR.consent_required; throw new Error("consent"); }
+    if (!validateShipping()) { go(2); throw new Error("shipping"); }
+    if (!validateData()) { go(3); throw new Error("data"); }
+    const fp = JSON.stringify(["card", cart, digits(val("#f-cep")), service.service]);
+    if (!attempt.key || attempt.fp !== fp) attempt = { key: crypto.randomUUID(), fp };
+    msg.textContent = "Processando o pagamento…";
+    let d = {}, r = null;
+    try {
+      r = await fetch(endpoint, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idempotencyKey: attempt.key, consent: true, method: "card",
+          card: { token: formData.token, paymentMethodId: formData.payment_method_id, paymentTypeId: additionalData?.paymentTypeId || formData.payment_type_id || "credit_card", installments: Number(formData.installments) || 1 },
+          customer: { name: val("#f-name"), email: val("#f-email"), phone: val("#f-phone"), cpf: val("#f-cpf") },
+          address: { cep: digits(val("#f-cep")), street: val("#f-street"), number: val("#f-number"), complement: val("#f-complement") || null, district: val("#f-district"), city: val("#f-city"), state: val("#f-state").toUpperCase() },
+          shippingService: service.service, items: cart
+        })
+      });
+      d = await r.json().catch(() => ({}));
+    } catch (_) { msg.textContent = "Falha de conexão. Confira seu e-mail antes de tentar de novo."; return; }
+    if (r.ok && d.status === "paid") { await desmontarCartao(); return cartaoPago(d); }
+    if (r.ok && d.status === "in_process") { await desmontarCartao(); return cartaoEmAnalise(d); }
+    // recusado ou erro: o token do cartão já foi usado, então o próximo envio é um pedido novo
+    attempt = { key: null, fp: null };
+    msg.textContent = d.message || ERR[d.error] || "Não foi possível pagar com o cartão. Tente de novo ou use o Pix.";
+    if (d.error === "shipping_option_changed") { invalidateQuote(); go(2); }
+    await desmontarCartao(); montarCartao();
+  }
+  function fecharPagamento() {
+    $("#c-methods").hidden = true; $("#c-card").hidden = true; $("#c-pix-actions").hidden = true;
+    document.querySelector(".c-consent").hidden = true; $("#c-pay-msg").textContent = "";
+    S.writeCart([]);
+    document.querySelectorAll(".c-edit").forEach(b => { b.hidden = true; b.disabled = true; });
+  }
+  function cartaoPago(d) {
+    fecharPagamento();
+    const box = $("#c-result"); box.replaceChildren(
+      S.el("p", "g-kicker", "PEDIDO " + d.orderReference),
+      S.el("h3", "", "Pagamento confirmado."),
+      S.el("p", "c-note", "Total " + S.money(d.totalCents) + ". Você recebe a confirmação por e-mail. Guarde o número do pedido."),
+      Object.assign(S.el("a", "p-btn", "Voltar à loja"), { href: "/" }));
+    box.classList.add("is-paid"); box.hidden = false; box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function cartaoEmAnalise(d) {
+    fecharPagamento();
+    const box = $("#c-result"); box.replaceChildren(S.el("p", "g-kicker", "PEDIDO " + d.orderReference), S.el("h3", "", "Pagamento em análise."));
+    const status = S.el("p", "c-status", "O Mercado Pago está analisando o pagamento. Avisamos por e-mail assim que for aprovado."); status.setAttribute("role", "status");
+    box.append(status); box.hidden = false;
+    watchPayment(d.orderReference, attempt.key, box, status);
+  }
+  document.querySelectorAll('input[name="pay"]').forEach(r => r.addEventListener("change", () => {
+    payMethod = r.value;
+    const cartao = payMethod === "card";
+    $("#c-pix-actions").hidden = cartao; $("#c-card").hidden = !cartao; $("#c-pay-msg").textContent = "";
+    if (cartao) montarCartao(); else desmontarCartao();
+  }));
+
   // ---------- Início ----------
   async function init() {
     cart = S.readCart();
@@ -313,6 +408,8 @@
       const live = r?.checkoutEnabled === true, test = !live && r?.testCheckoutEnabled === true;
       testEnabled = live || test;
       endpoint = live ? "/api/checkout" : "/api/checkout-test";
+      cardKey = live ? (r?.cardPublicKey || null) : test ? (r?.testCardPublicKey || null) : null;
+      $("#c-card-opt").hidden = !cardKey;
       $("#c-test-note").hidden = !test;
     } catch (_) { testEnabled = false; $("#c-test-note").hidden = true; }
     if (!testEnabled) { $("#c-pay").disabled = true; $("#c-pay").textContent = "Pagamento em preparação"; }

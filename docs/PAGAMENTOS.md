@@ -94,3 +94,15 @@ O webhook consulta a order com a credencial do mesmo ambiente do pagamento.
 
 **Produção na Gubo é manual**: o pedido pago gera e-mail para contato@swampchill.com.br e aviso no SWC Central.
 Não criar `SWC_GUBO_AUTO_SUBMIT`. Desligar as vendas: remover `SWC_CHECKOUT`.
+
+## Cartão de crédito e débito (30/11/2026)
+
+O checkout tem a opção **Cartão** ao lado do Pix. O formulário é o **Card Payment Brick** do Mercado Pago (o número do
+cartão vai direto para o Mercado Pago e o site só recebe um token de uso único). O servidor cria a order com
+`payment_method.type = credit_card | debit_card`, em até 12x (os juros seguem a configuração da conta do Mercado Pago).
+
+- Aparece só quando existe a chave **pública** do Mercado Pago: `MP_PUBLIC_KEY` (produção, `APP_USR-...`) ou
+  `MP_TEST_PUBLIC_KEY` (teste). É a "Public Key" das credenciais, não o Access Token.
+- Aprovado na hora → pedido pago, e-mails e aviso no SWC Central como no Pix. Em análise → a tela acompanha.
+- Recusado → mensagem amigável pelo motivo; nova tentativa cria um pedido novo (o token do cartão vale uma vez).
+- Ainda não trata desafio 3DS: se o Mercado Pago pedir, o pagamento fica pendente e expira.
