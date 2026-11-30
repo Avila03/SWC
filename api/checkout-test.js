@@ -132,14 +132,22 @@ const handlerFor = (env) => async function handler(req, res) {
   try {
     // 1. Revalida variantes e frete diretamente na Gubo (preço do navegador é ignorado).
     // 1. Frete recotado no servidor (modelo de referência na Gubo); preço do navegador é ignorado.
-    const proxy = shippingProxySku();
-    if (!proxy) return respond(res, 503, { error: "shipping_not_configured" });
-    stage = "quote";
-    const quote = await quoteShipping(guboKey, input.cep, [{ sku: proxy, quantidade: priced.quantity }]);
-    if (quote.state === "pending") return respond(res, 202, { status: "pending", error: "quote_pending" });
-    if (quote.state !== "ready") return respond(res, 502, { error: "gubo_quote_failed" });
-    const shipping = quote.options.find(o => o.service === input.service);
-    if (!shipping) return respond(res, 409, { error: "shipping_option_changed" });
+    let quote, shipping;
+    if (priced.noShipping) {
+      // produto de teste sem envio: nada de Gubo
+      if (input.service !== "sem-envio") return respond(res, 409, { error: "shipping_option_changed" });
+      quote = { expiresAt: null };
+      shipping = { service: "sem-envio", name: "Sem envio (produto de teste)", priceCents: 0 };
+    } else {
+      const proxy = shippingProxySku();
+      if (!proxy) return respond(res, 503, { error: "shipping_not_configured" });
+      stage = "quote";
+      quote = await quoteShipping(guboKey, input.cep, [{ sku: proxy, quantidade: priced.quantity }]);
+      if (quote.state === "pending") return respond(res, 202, { status: "pending", error: "quote_pending" });
+      if (quote.state !== "ready") return respond(res, 502, { error: "gubo_quote_failed" });
+      shipping = quote.options.find(o => o.service === input.service);
+      if (!shipping) return respond(res, 409, { error: "shipping_option_changed" });
+    }
 
     // 2. Pedido transacional e idempotente no banco (MySQL).
     stage = "order";

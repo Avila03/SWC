@@ -28,6 +28,7 @@
     invalid_shipping_service: "Escolha uma opção de frete.",
     shipping_option_changed: "O frete mudou. Calcule de novo e escolha uma opção.",
     variant_unavailable: "Uma peça ficou indisponível. Revise a sacola.",
+    test_item_alone: "O produto de teste precisa ser comprado sozinho. Tire as outras peças da sacola.",
     quote_pending: "A cotação ainda está em andamento. Tente de novo.",
     too_many_requests: "Muitas tentativas. Aguarde um minuto.",
     order_already_processed: "Este pedido já foi processado."
@@ -163,7 +164,7 @@
         const r = await fetch("/api/shipping-quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cep, items: cart }) });
         const d = await r.json().catch(() => ({}));
         if (r.status === 202) { msg.textContent = "A transportadora está respondendo…"; await new Promise(res => setTimeout(res, 1800)); continue; }
-        if (!r.ok || d.status !== "ready") { msg.textContent = d.error === "variant_unavailable" ? ERR.variant_unavailable : "Não foi possível calcular o frete agora. Tente de novo."; return; }
+        if (!r.ok || d.status !== "ready") { msg.textContent = ERR[d.error] && /variant_unavailable|test_item_alone/.test(d.error) ? ERR[d.error] : "Não foi possível calcular o frete agora. Tente de novo."; return; }
         quote = d; quotedFor = cep + "|" + cartFp();
         renderOptions(d.options, d.selection);
         msg.textContent = d.options.length ? "" : "Nenhuma opção de entrega para este CEP.";

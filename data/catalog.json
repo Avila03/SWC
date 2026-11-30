@@ -383,6 +383,31 @@
           "front": "/assets/pecas/overdriver/branco-frente.webp"
         }
       }
+    },
+    {
+      "id": "teste",
+      "name": "Produto de teste",
+      "collection": null,
+      "category": "Teste de pagamento",
+      "model": "Sem envio",
+      "description": "Produto só para testar o pagamento: R$ 0,50, sem frete e sem produção na Gubo. Não aparece na vitrine.",
+      "priceCents": 50,
+      "active": true,
+      "hidden": true,
+      "noShipping": true,
+      "colors": [
+        "Preto"
+      ],
+      "sizes": [
+        "U"
+      ],
+      "defaultColor": "Preto",
+      "imagesByColor": {
+        "Preto": {
+          "front": "/assets/og.jpg",
+          "back": "/assets/og.jpg"
+        }
+      }
     }
   ]
 }

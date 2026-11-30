@@ -67,7 +67,7 @@
     const valid = collections.filter(c => c && typeof c.id === "string" && typeof c.name === "string");
     const groups = valid.length ? valid : [{ id: "", name: "Coleção", status: "open" }];
     const cards = [];
-    for (const g of groups) products.filter(p => valid.length ? p.collection === g.id : true).forEach((p, i) => cards.push(card(p, i, g.name)));
+    for (const g of groups) products.filter(p => !p.hidden && (valid.length ? p.collection === g.id : true)).forEach((p, i) => cards.push(card(p, i, g.name)));
     grid.replaceChildren(...cards);
     if (groups.length < 2) return;
 

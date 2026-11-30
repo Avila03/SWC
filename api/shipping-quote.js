@@ -5,6 +5,7 @@ const { quoteShipping } = require("../lib/gubo-server");
 const { shippingProxySku } = require("../lib/catalog-server");
 const { priceItems } = require("../lib/cart-server");
 const usage = new Map();
+const SEM_ENVIO = { service: "sem-envio", name: "Sem envio (produto de teste)", carrier: "", priceCents: 0, businessDays: null, estimatedDelivery: null };
 
 function respond(res,status,body) { return res.status(status).json(body); }
 function limited(req) {
@@ -29,6 +30,8 @@ module.exports=async function handler(req,res) {
   if(!/^\d{8}$/.test(cep)||!Array.isArray(input?.items)||input.items.length<1||input.items.length>8)return respond(res,422,{error:"invalid_quote_request"});
   const priced=priceItems(input.items);
   if(priced.error)return respond(res,422,{error:priced.error});
+  if(priced.noShipping)return respond(res,200,{status:"ready",sandbox:false,simulated:false,subtotalCents:priced.subtotalCents,quantity:priced.quantity,
+    expiresAt:null,options:[SEM_ENVIO],selection:SEM_ENVIO.service});
   let stage="catalog";
   try {
     const proxy=shippingProxySku();

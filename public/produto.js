@@ -16,7 +16,7 @@
     const product = data.products.find(p => p.id === id);
     if (!product) return notFound();
     const collection = data.collections.find(c => c.id === product.collection);
-    const siblings = data.products.filter(p => p.collection === product.collection);
+    const siblings = data.products.filter(p => p.collection === product.collection && !p.hidden);
     const number = "Nº " + String(Math.max(0, siblings.indexOf(product)) + 1).padStart(2, "0");
 
     document.title = product.name + " — Swamp Chill";
