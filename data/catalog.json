@@ -50,7 +50,8 @@
           "front": "/assets/pecas/triade-x-verso/verde-musgo-frente.webp?v=20261130r"
         }
       },
-      "guboProductCode": "P261111511"
+      "guboProductCode": "P261111511",
+      "story": ""
     },
     {
       "id": "sombra-viva",
@@ -82,7 +83,8 @@
         }
       },
       "guboProductCode": "ES - Sombra",
-      "lookbook": "/assets/pecas/sombra-viva/conjunto.webp"
+      "lookbook": "/assets/pecas/sombra-viva/conjunto.webp",
+      "story": ""
     },
     {
       "id": "simbionte",
@@ -113,7 +115,8 @@
           "front": "/assets/pecas/simbionte/verde-musgo-frente.webp?v=20261130r"
         }
       },
-      "guboProductCode": "ES - Simbionte"
+      "guboProductCode": "ES - Simbionte",
+      "story": ""
     },
     {
       "id": "fogo-selvagem",
@@ -144,7 +147,8 @@
           "front": "/assets/pecas/fogo-selvagem/verde-musgo-frente.webp?v=20261130r"
         }
       },
-      "lookbook": "/assets/pecas/fogo-selvagem/conjunto.webp"
+      "lookbook": "/assets/pecas/fogo-selvagem/conjunto.webp",
+      "story": ""
     },
     {
       "id": "pantano-vivo",
@@ -176,7 +180,8 @@
         }
       },
       "guboProductCode": "ES - Pântano Vivo",
-      "lookbook": "/assets/pecas/pantano-vivo/conjunto.webp"
+      "lookbook": "/assets/pecas/pantano-vivo/conjunto.webp",
+      "story": ""
     },
     {
       "id": "all-in",
@@ -206,7 +211,8 @@
           "back": "/assets/pecas/all-in/verde-musgo-costas.webp?v=20261130r",
           "front": "/assets/pecas/all-in/verde-musgo-frente.webp?v=20261130r"
         }
-      }
+      },
+      "story": ""
     },
     {
       "id": "anjo",
@@ -231,7 +237,8 @@
           "back": "/assets/pecas/anjo/off-white-costas.webp?v=20261130r",
           "front": "/assets/pecas/anjo/off-white-frente.webp?v=20261130r"
         }
-      }
+      },
+      "story": ""
     },
     {
       "id": "drag",
@@ -256,7 +263,8 @@
           "back": "/assets/pecas/drag/branco-costas.webp",
           "front": "/assets/pecas/drag/branco-frente.webp"
         }
-      }
+      },
+      "story": ""
     },
     {
       "id": "pit-stop-33",
@@ -276,7 +284,8 @@
           "back": "/assets/pecas/pit-stop-33/preto-costas.webp?v=20261130r",
           "front": "/assets/pecas/pit-stop-33/preto-frente.webp?v=20261130r"
         }
-      }
+      },
+      "story": ""
     },
     {
       "id": "8-bits",
@@ -296,7 +305,8 @@
           "back": "/assets/pecas/8-bits/preto-costas.webp?v=20261130r",
           "front": "/assets/pecas/8-bits/preto-frente.webp?v=20261130r"
         }
-      }
+      },
+      "story": ""
     },
     {
       "id": "different-frequencies-her",
@@ -317,7 +327,8 @@
           "front": "/assets/pecas/different-frequencies-her/branco-frente.webp?v=20261130r"
         }
       },
-      "lookbook": "/assets/pecas/different-frequencies-her/conjunto.webp"
+      "lookbook": "/assets/pecas/different-frequencies-her/conjunto.webp",
+      "story": ""
     },
     {
       "id": "different-frequencies-him",
@@ -338,7 +349,8 @@
           "front": "/assets/pecas/different-frequencies-him/branco-frente.webp?v=20261130r"
         }
       },
-      "lookbook": "/assets/pecas/different-frequencies-him/conjunto.webp"
+      "lookbook": "/assets/pecas/different-frequencies-him/conjunto.webp",
+      "story": ""
     },
     {
       "id": "making-smoke",
@@ -358,7 +370,8 @@
           "back": "/assets/pecas/making-smoke/branco-costas.webp?v=20261130r",
           "front": "/assets/pecas/making-smoke/branco-frente.webp?v=20261130r"
         }
-      }
+      },
+      "story": ""
     },
     {
       "id": "overdriver",
@@ -383,7 +396,8 @@
           "back": "/assets/pecas/overdriver/branco-costas.webp?v=20261130r",
           "front": "/assets/pecas/overdriver/branco-frente.webp?v=20261130r"
         }
-      }
+      },
+      "story": ""
     },
     {
       "id": "teste",
@@ -408,7 +422,85 @@
           "front": "/assets/og.jpg",
           "back": "/assets/og.jpg"
         }
-      }
+      },
+      "story": ""
     }
-  ]
+  ],
+  "models": {
+    "Camiseta Oversized": {
+      "fonte": "Ficha da Camiseta Oversized da Gubo (gubo.com.br/detalhe-produto/camiseta-oversized), consultada em 30/11/2026",
+      "detalhes": [
+        [
+          "Composição",
+          "100% algodão"
+        ],
+        [
+          "Fio",
+          "Penteado 30.1"
+        ],
+        [
+          "Gramatura",
+          "240 g/m² (cerca de 250 g por peça)"
+        ],
+        [
+          "Gola",
+          "Ribana de 3 cm com costura dupla"
+        ],
+        [
+          "Acabamento",
+          "Reforço de ombro a ombro"
+        ],
+        [
+          "Estampa",
+          "DTF"
+        ],
+        [
+          "Modelagem",
+          "Oversized, ampla e encorpada"
+        ]
+      ],
+      "medidas": {
+        "tamanhos": [
+          "P",
+          "M",
+          "G"
+        ],
+        "linhas": [
+          [
+            "Altura",
+            "Do ombro, junto à gola, até a barra",
+            [
+              78.5,
+              79,
+              79.5
+            ]
+          ],
+          [
+            "Tórax",
+            "De axila a axila, com a peça esticada",
+            [
+              60,
+              62,
+              66
+            ]
+          ],
+          [
+            "Manga",
+            "Da costura do ombro até a barra da manga",
+            [
+              26,
+              27,
+              28
+            ]
+          ]
+        ],
+        "nota": "Medidas da peça estendida, em centímetros. Pode variar até 2 cm."
+      },
+      "cuidados": [
+        "Lave do avesso, em água até 40 °C.",
+        "Seque à sombra, no varal.",
+        "Não use secadora: ela tira o caimento da peça."
+      ]
+    }
+  }
 }

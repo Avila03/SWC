@@ -14,10 +14,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261130d">
-  <link rel="stylesheet" href="/gallery.css?v=20261130d">
-  <link rel="stylesheet" href="/pages.css?v=20261130d">
-  <link rel="stylesheet" href="/mobile.css?v=20261130d">
+  <link rel="stylesheet" href="/styles.css?v=20261201a">
+  <link rel="stylesheet" href="/gallery.css?v=20261201a">
+  <link rel="stylesheet" href="/pages.css?v=20261201a">
+  <link rel="stylesheet" href="/site.css?v=20261201a">
+  <link rel="stylesheet" href="/mobile.css?v=20261201a">
   <title>Swamp Chill — Streetwear premium · Qualidade raiz. Exclusividade real.</title>
   <meta name="description" content="Swamp Chill (SWC): streetwear premium com assinatura de grafite e universo de pântano. Conheça as coleções. Qualidade raiz. Exclusividade real.">
   <meta property="og:title" content="Swamp Chill — Qualidade raiz. Exclusividade real.">
@@ -25,9 +26,10 @@
   <meta property="og:url" content="https://swampchill.com.br/">
   <link rel="preload" as="image" href="/assets/swc-emblema.webp" fetchpriority="high">
   <script>document.documentElement.classList.add("js")</script>
-  <script defer src="/swc-core.js?v=20261130d"></script>
-  <script defer src="/home.js?v=20261130d"></script>
-  <script defer src="/gallery.js?v=20261130d"></script>
+  <script defer src="/swc-core.js?v=20261201a"></script>
+  <script defer src="/home.js?v=20261201a"></script>
+  <script defer src="/gallery.js?v=20261201a"></script>
+  <script defer src="/site.js?v=20261201a"></script>
 </head>
 <body class="p-home">
   <a class="skip-link" href="#conteudo">Ir para conteúdo</a>
@@ -37,7 +39,7 @@
       <img src="/assets/swamp-chill-lettering.webp" alt="Swamp Chill" width="320" height="186">
     </a>
     <nav class="g-nav" id="g-nav" aria-label="Navegação principal">
-      <a href="#colecao">Coleções</a><a href="#manifesto">Essência</a><a href="#contato">Próximo drop</a>
+      <a href="#colecao">Coleções</a><a href="/sobre.html">Sobre</a><a href="#lookbook">Lookbook</a><a href="#contato">Próximo drop</a>
     </nav>
     <div class="g-actions">
       <span class="g-est">EST 2026</span>
@@ -90,6 +92,23 @@
       <noscript><p class="catalog-loading">Ative o JavaScript para ver a coleção.</p></noscript>
     </section>
 
+
+    <ul class="g-seals" aria-label="Garantias da compra">
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 16 16 29 3 16Z"/><path d="m11 16 3.5 3.5L21 13"/></svg><div><strong>Pix ou cartão</strong><span>Pix na hora ou até 12x no cartão</span></div></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M16 9v7l5 3"/></svg><div><strong>Sob demanda</strong><span>Produzida depois do seu pedido</span></div></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9h16v13H3zM19 13h6l4 4v5h-10"/><circle cx="8" cy="23.5" r="2.5"/><circle cx="24" cy="23.5" r="2.5"/></svg><div><strong>Todo o Brasil</strong><span>Frete e prazo calculados pelo CEP</span></div></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 13a10 10 0 1 1 1.5 9"/><path d="M5 7v6h6"/></svg><div><strong>7 dias</strong><span>Para desistir da compra, sem custo</span></div></li>
+    </ul>
+
+    <section class="g-section g-look" id="lookbook" aria-labelledby="look-title">
+      <header class="g-section-head" data-reveal>
+        <p class="g-kicker">LOOKBOOK</p>
+        <h2 id="look-title">Em <em>campo.</em></h2>
+        <p class="g-lead">As peças vestidas, fora da vitrine. As fotos da campanha chegam em breve.</p>
+      </header>
+      <div class="g-look-grid" data-lookbook></div>
+    </section>
+
     <section class="g-section g-manifesto" id="manifesto">
       <div class="g-root-node" aria-hidden="true"><span></span><img src="/assets/swc-raiz.png" alt="" width="140" height="83" loading="lazy"></div>
       <span class="g-ghost-num" aria-hidden="true">03</span>
@@ -109,7 +128,7 @@
       </header>
       <ol class="g-how-list">
         <li data-reveal><span>01</span><h3>Escolha</h3><p>Abra a peça, veja frente e costas, defina cor e tamanho.</p></li>
-        <li data-reveal><span>02</span><h3>Pix</h3><p>Pagamento por Pix, com confirmação na hora.</p></li>
+        <li data-reveal><span>02</span><h3>Pagamento</h3><p>Pix com confirmação na hora ou cartão em até 12x.</p></li>
         <li data-reveal><span>03</span><h3>Produção</h3><p>Sua peça é produzida sob demanda, depois do pedido.</p></li>
         <li data-reveal><span>04</span><h3>Entrega</h3><p>Frete calculado pelo CEP, com prazo informado antes de pagar.</p></li>
       </ol>
@@ -121,15 +140,33 @@
       <p class="g-kicker">EM BREVE</p>
       <h2>O próximo drop <em>está chegando.</em></h2>
       <p class="g-lead">Estamos montando esse espaço peça por peça. Acompanhe a evolução da SWC.</p>
+      <div class="g-count" data-countdown aria-label="Contagem regressiva para o próximo drop"></div>
+      <p class="g-count-note" data-countdown-note></p>
       <a class="g-link" href="#colecao">Ver as coleções <span aria-hidden="true">→</span></a>
       </div>
+    </section>
+
+    <section class="g-section g-insta" aria-labelledby="insta-title">
+      <div class="g-insta-head">
+        <header class="g-section-head" data-reveal>
+          <p class="g-kicker">INSTAGRAM</p>
+          <h2 id="insta-title">Siga o <em>pântano.</em></h2>
+          <p class="g-lead"><span data-insta-handle>Nosso perfil chega em breve.</span></p>
+        </header>
+        <a class="g-link g-insta-cta" data-insta-cta aria-disabled="true">Em breve <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="g-insta-grid" data-insta></div>
     </section>
   </main>
 
   <footer class="g-footer">
+    <nav class="g-foot-nav" aria-label="Institucional">
+      <a href="/sobre.html">Sobre</a><a href="/faq.html">Perguntas frequentes</a><a href="/trocas.html">Trocas e devoluções</a><a href="/privacidade.html">Privacidade</a><a href="/contato.html">Contato</a>
+    </nav>
     <img src="/assets/swamp-chill-lettering.webp" alt="Swamp Chill" width="320" height="186" loading="lazy">
     <span>QUALIDADE RAIZ. EXCLUSIVIDADE REAL.</span>
-    <span>© 2026 SWC · EST 2026</span>
+    <span>© 2026 SWC · EST 2026 <span class="g-foot-social" data-foot-social></span></span>
+    <p class="g-foot-doc" data-legal-doc hidden></p>
   </footer>
 </body>
 </html>

@@ -1,0 +1,17 @@
+{
+  "_comentario": "Dados do site que mudam sem mexer em código. Campo null = ainda não definido (o site mostra 'em breve').",
+  "contato": {
+    "whatsapp": null,
+    "instagram": null,
+    "email": null
+  },
+  "responsavel": {
+    "nome": null,
+    "documento": null
+  },
+  "proximoDrop": {
+    "data": null
+  },
+  "lookbook": [],
+  "instagramPosts": []
+}

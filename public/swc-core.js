@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const CART_KEY = "swc.cart.v1";
-  const CATALOG_KEY = "swc.catalog.v3";
+  const CATALOG_KEY = "swc.catalog.v4";
   const SIZE_ORDER = ["PP", "P", "M", "G", "GG", "XG", "XGG", "EG", "EGG"];
   const COLOR_HEX = {
     "preto": "#111111", "branco": "#F2F0EC", "offwhite": "#ECE5D6", "off-white": "#ECE5D6",

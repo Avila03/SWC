@@ -17,3 +17,8 @@ Se um novo script inline for adicionado a uma página, atualizar o hash em `Cont
 - Produção na Gubo é feita **manualmente** a partir do e-mail/pedido. O envio automático (`SWC_GUBO_AUTO_SUBMIT`) não deve ser ligado: os SKUs da SWC não existem na Gubo.
 - Frete: cotado na Gubo com `shipping.proxySku` (uma variante real de Camiseta Oversized) multiplicado pela quantidade. Se esse produto sair da Gubo, trocar o SKU no catálogo.
 - Nova peça: adicionar fotos em `public/assets/pecas/<id>/<cor>-costas.webp` e `<cor>-frente.webp` e uma entrada em `products`.
+
+## Conteúdo do site (01/12/2026)
+- `public/site.json`: contatos (WhatsApp, Instagram, e-mail), responsável/CNPJ, data do próximo drop (ISO, ex. `2027-01-15T20:00:00-03:00`), fotos do lookbook (`[{ "src": "/assets/lookbook/1.webp", "alt": "...", "legenda": "..." }]`) e posts do Instagram (`[{ "src": "...", "link": "..." }]`). Campo `null` ou lista vazia = o site mostra "em breve".
+- `data/catalog.json` → `models["Camiseta Oversized"]`: ficha técnica, guia de medidas (P/M/G) e cuidados, tirados da ficha oficial da Gubo. `story` em cada produto = texto de "A história" (parágrafos separados por linha em branco).
+- Páginas institucionais (sobre, faq, trocas, privacidade, contato) são geradas por `tools/paginas.py` a partir do `404.html`.

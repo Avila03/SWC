@@ -86,7 +86,7 @@
     info.append(S.el("p", "p-kicker", number + " · " + (collection ? collection.name : "SWC").toUpperCase()));
     info.append(S.el("h1", "p-title", product.name));
     info.append(S.el("p", "p-price", S.money(product.priceCents)));
-    info.append(S.el("p", "p-pay", "Pagamento via Pix · frete calculado no checkout"));
+    info.append(S.el("p", "p-pay", "Pix ou cartão em até 12x · frete calculado no checkout"));
 
     const colorBlock = S.el("div", "p-choice");
     const colorHead = S.el("p", "p-choice-head"); const colorName = S.el("span");
@@ -120,6 +120,50 @@
 
     info.append(colorBlock, sizeBlock, buy, msg, sheet);
     if (product.description) info.append(S.el("p", "p-desc", product.description));
+
+    // Ficha da peça: detalhes do modelo, guia de medidas e cuidados (dados da Gubo, em data/catalog.json)
+    const spec = product.spec || {};
+    const fold = (title, open, id) => {
+      const d = S.el("details", "p-fold"); if (open) d.open = true; if (id) d.id = id;
+      d.append(S.el("summary", "", title)); return d;
+    };
+    const folds = S.el("div", "p-folds");
+    if (spec.detalhes && spec.detalhes.length) {
+      const d = fold("Detalhes da peça", true); const dl = S.el("dl", "p-specs");
+      spec.detalhes.forEach(([k, v]) => dl.append(S.el("dt", "", k), S.el("dd", "", v)));
+      d.append(dl); folds.append(d);
+    }
+    if (spec.medidas && Array.isArray(spec.medidas.tamanhos)) {
+      const m = spec.medidas, d = fold("Guia de medidas", false, "p-medidas");
+      const wrap = S.el("div", "p-table-wrap"), t = S.el("table", "p-table");
+      const head = S.el("tr"); head.append(S.el("th", "", "cm"), ...m.tamanhos.map(z => S.el("th", "", z)));
+      const thead = S.el("thead"); thead.append(head);
+      const tbody = S.el("tbody");
+      m.linhas.forEach(([nome, como, vals]) => {
+        const tr = S.el("tr"); const th = S.el("th"); th.scope = "row";
+        th.append(S.el("b", "", nome), S.el("small", "", como));
+        tr.append(th, ...vals.map(v => S.el("td", "", String(v).replace(".", ","))));
+        tbody.append(tr);
+      });
+      t.append(thead, tbody); wrap.append(t); d.append(wrap);
+      if (m.nota) d.append(S.el("p", "p-fold-note", m.nota));
+      folds.append(d);
+      const guide = S.el("button", "p-guide", "Qual meu tamanho?"); guide.type = "button";
+      guide.addEventListener("click", () => { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "center" }); });
+      sizeBlock.append(guide);
+    }
+    if (spec.cuidados && spec.cuidados.length) {
+      const d = fold("Cuidados", false); const ul = S.el("ul", "p-care");
+      spec.cuidados.forEach(c => ul.append(S.el("li", "", c))); d.append(ul); folds.append(d);
+    }
+    if (folds.children.length) info.append(folds);
+
+    // História da peça
+    const story = S.el("section", "p-story"); story.setAttribute("aria-label", "A história da peça");
+    story.append(S.el("p", "g-kicker", "A HISTÓRIA"));
+    if (product.story) product.story.split(/\n{2,}/).forEach(par => story.append(S.el("p", "p-story-text", par)));
+    else story.append(S.el("p", "p-story-text is-soon", "A história por trás desta peça chega em breve."));
+    info.append(story);
 
     const variantFor = (color, size) => product.variants.find(v => v.color === color && v.size === size);
 
