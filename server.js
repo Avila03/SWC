@@ -145,7 +145,9 @@ async function runApi(req, res, name, url) {
   req.query = {};
   for (const [k, v] of url.searchParams) req.query[k] = k in req.query ? [].concat(req.query[k], v) : v;
   try {
-    req.body = parseBody(await readBody(req), req.headers["content-type"]);
+    const raw = await readBody(req);
+    req.rawBody = raw.toString("utf8"); // assinaturas de webhook usam o corpo bruto
+    req.body = parseBody(raw, req.headers["content-type"]);
     await handler(req, res);
     if (!res.writableEnded) res.end();
   } catch (err) {
