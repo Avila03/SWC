@@ -25,3 +25,9 @@ cabeçalhos do `vercel.json` (CSP, segurança, cache de `assets/`), executa `api
 
 ## Rodar localmente
 `npm start` (porta 3000, ou `PORT`). Variáveis podem ficar num `.env` local, que não é versionado.
+
+## Cache dos arquivos .js e .css
+
+No Hostinger, os arquivos de `public/` saem com `Cache-Control: max-age=604800` (7 dias). Por isso todo `.js` e `.css`
+é chamado nos HTML com `?v=AAAAMMDD<letra>`. **Ao mudar qualquer .js ou .css, troque esse `?v=` em todos os HTML**
+(ex.: `sed -i -E 's#\?v=[0-9a-z]+#?v=NOVO#g' public/*.html`), senão quem já visitou o site continua com a versão antiga.
