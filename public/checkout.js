@@ -328,7 +328,15 @@
     brickAmount = total;
     brick = await mp.bricks().create("cardPayment", "cardPaymentBrick_container", {
       initialization: { amount: total / 100, payer: { email: val("#f-email") } },
-      customization: { paymentMethods: { maxInstallments: 12 }, visual: { style: { theme: "dark" } } },
+      customization: {
+        paymentMethods: { maxInstallments: 12 },
+        visual: { style: { theme: "dark", customVariables: {
+          formBackgroundColor: "#0B2416", inputBackgroundColor: "#10351F", baseColor: "#B09732",
+          baseColorFirstVariant: "#C7AE4A", baseColorSecondVariant: "#8E7A28", buttonTextColor: "#10351F",
+          textPrimaryColor: "#EFE8D6", textSecondaryColor: "#B8B29F", outlinePrimaryColor: "#2B4A36", outlineSecondaryColor: "#B09732",
+          borderRadiusSmall: "0px", borderRadiusMedium: "0px", borderRadiusLarge: "0px", borderRadiusFull: "0px"
+        } } }
+      },
       callbacks: {
         onReady: () => {},
         onError: (e) => { console.error("brick", e?.type || e); },
