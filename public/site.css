@@ -96,6 +96,7 @@ a.contact-card:hover{border-color:var(--g-gold);background:rgba(21,64,42,.7)}
 .g-seals span{display:block;font:400 11.5px var(--g-sans);color:var(--g-mute);margin-top:2px}
 
 /* ---------- Home: lookbook ---------- */
+.g-look[hidden]{display:none}
 .g-look{background:var(--g-base);border-top:1px solid var(--g-hair)}
 .g-look-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;max-width:1240px}
 .g-look-item{position:relative;aspect-ratio:3/4;margin:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1d4a2e,#0b2416 80%);outline:1px solid var(--g-hair);outline-offset:-10px}

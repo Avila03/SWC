@@ -73,6 +73,10 @@
     const grid = $("[data-lookbook]");
     if (!grid) return;
     const items = (Array.isArray(site.lookbook) ? site.lookbook : []).filter(i => i && safeUrl(i.src)).slice(0, 5);
+    // Sem fotos, a seção fica escondida (e o link do menu também); com fotos, aparece sozinha.
+    const section = grid.closest("section");
+    if (section) section.hidden = !items.length;
+    $$("[data-lookbook-link]").forEach(a => { a.hidden = !items.length; });
     if (items.length) {
       grid.replaceChildren(...items.map(i => { const f = el("figure", "g-look-item"); const im = el("img"); im.src = safeUrl(i.src); im.alt = i.alt || "Lookbook Swamp Chill"; im.loading = "lazy"; f.append(im); if (i.legenda) f.append(el("figcaption", "", i.legenda)); return f; }));
     } else {
