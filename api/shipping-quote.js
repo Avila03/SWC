@@ -42,7 +42,7 @@ module.exports=async function handler(req,res) {
         : respond(res,502,{error:"gubo_quote_failed",reason:quote.reason});
     }
     return respond(res,200,{
-      status:"ready",sandbox:true,simulated:quote.simulated,
+      status:"ready",sandbox:process.env.SWC_CHECKOUT!=="enabled",simulated:quote.simulated,
       subtotalCents:priced.subtotalCents,quantity:priced.quantity,
       expiresAt:quote.expiresAt,
       options:quote.options,selection:quote.selection
