@@ -191,6 +191,12 @@ server.requestTimeout = 30000;
 const db = require("./lib/db-server");
 if (db.isConfigured()) db.garantirEstrutura().then(() => console.log("Banco da loja pronto")).catch(e => console.error("Banco da loja indisponível", e && e.code));
 
+// Conferência automática dos Pix pendentes no Mercado Pago (caso algum webhook se perca).
+const { conferirPendentes } = require("./lib/pagamentos");
+const conferir = () => { if (db.isConfigured()) conferirPendentes().then(r => { if (r?.conferidos) console.log("conferencia_pendentes", JSON.stringify(r)); }).catch(e => console.error("conferencia_falhou", e && e.message)); };
+setTimeout(conferir, 15000).unref();
+setInterval(conferir, 2 * 60000).unref();
+
 const port = Number(process.env.PORT) || 3000;
 server.listen(port, () => console.log("SWC no ar na porta " + port));
 

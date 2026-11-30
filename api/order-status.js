@@ -3,6 +3,8 @@
 // de quem criou o pedido conhece). Devolve apenas o estado; nenhum dado pessoal.
 "use strict";
 const { dbRequest, isConfigured } = require("../lib/db-server");
+const { conferirPendentes } = require("../lib/pagamentos");
+const conferidoEm = new Map(); // pedido -> última conferência no Mercado Pago
 const usage = new Map();
 
 function limited(req) {
@@ -31,9 +33,19 @@ module.exports = async function handler(req, res) {
   if (!reference || !key) return res.status(422).json({ error: "invalid_request" });
   try {
     const rows = await dbRequest("swc_orders", {
-      params: { select: "status", order_reference: "eq." + reference, checkout_idempotency_key: "eq." + key, limit: "1" }
+      params: { select: "id,status,created_at", order_reference: "eq." + reference, checkout_idempotency_key: "eq." + key, limit: "1" }
     });
-    const status = rows?.[0]?.status;
+    let status = rows?.[0]?.status;
+    // Quem está na tela do Pix também puxa a conferência no Mercado Pago (no máximo a cada 20 s por pedido),
+    // para o pagamento aparecer mesmo se o webhook atrasar ou falhar.
+    if (status === "awaiting_payment" && Date.now() - (conferidoEm.get(rows[0].id) || 0) > 20000) {
+      conferidoEm.set(rows[0].id, Date.now());
+      if (conferidoEm.size > 500) conferidoEm.clear();
+      try {
+        const r = await conferirPendentes(rows[0].id);
+        if (r?.mudou) status = (await dbRequest("swc_orders", { params: { select: "status", id: "eq." + rows[0].id, limit: "1" } }))?.[0]?.status || status;
+      } catch (error) { console.error("conferencia_status_falhou", error?.message); }
+    }
     if (!status) return res.status(404).json({ error: "not_found" });
     return res.status(200).json({ status: PUBLIC[status] || "awaiting_payment" });
   } catch (error) {

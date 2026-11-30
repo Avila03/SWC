@@ -7,9 +7,8 @@
 
 const crypto = require("crypto");
 const { getOrderStatus, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
-const { dbRpc, dbRequest, isConfigured: databaseConfigured } = require("../lib/db-server");
-const { submitPaidOrder } = require("../lib/fulfillment-server");
-const { notifyPaidOrder } = require("../lib/notify-server");
+const { dbRequest, isConfigured: databaseConfigured } = require("../lib/db-server");
+const { mapStatus, aplicarOrder, hashCorpo } = require("../lib/pagamentos");
 
 function respond(res, status, body) { return res.status(status).json(body); }
 
@@ -35,19 +34,6 @@ function validSignature({ signature, requestId, dataId, secret }) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Estado da order no Mercado Pago → estado do pagamento na SWC.
-function mapStatus(order) {
-  const p = order.paymentStatus, s = order.status, d = order.statusDetail;
-  if (p === "approved" || (s === "processed" && d === "accredited")) return "approved";
-  if (s === "refunded" || p === "refunded") return "refunded";
-  if (s === "charged_back" || p === "charged_back") return "charged_back";
-  if (p === "rejected") return "rejected";
-  if (s === "canceled" || s === "cancelled" || s === "expired" || d === "expired") return "cancelled";
-  if (s === "failed") return "failed";
-  if (s === "processing" || p === "in_process") return "in_process";
-  return "pending";
-}
-
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return respond(res, 405, { error: "method_not_allowed" }); }
@@ -64,10 +50,13 @@ module.exports = async function handler(req, res) {
   const requestId = typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"].slice(0, 120) : null;
 
   if (!validSignature({ signature: req.headers["x-signature"], requestId, dataId, secret })) {
+    // sem dados do pagador: só o motivo, para diagnóstico
+    console.error("mp_webhook_rejeitado", "assinatura_invalida", type || "-", req.headers["x-signature"] ? "com_cabecalho" : "sem_cabecalho", dataId ? "com_id" : "sem_id");
     return respond(res, 401, { error: "invalid_signature" });
   }
   // Só tratamos notificações de order; outras são confirmadas e ignoradas.
   if (type !== "order" || typeof dataId !== "string" || !/^[A-Za-z0-9_-]{4,80}$/.test(dataId)) {
+    console.log("mp_webhook_ignorado", String(type || "-").slice(0, 30));
     return respond(res, 200, { result: "ignored" });
   }
 
@@ -85,32 +74,11 @@ module.exports = async function handler(req, res) {
     if (!order.id || !order.externalReference || !/^SWC-\d{6}-[A-Z0-9]{6}$/.test(order.externalReference)) {
       return respond(res, 200, { result: "ignored" });
     }
-    const paymentStatus = mapStatus(order);
     stage = "apply";
-    const result = await dbRpc("swc_apply_payment_update", {
-      // A chave do evento é a transição de estado: a mesma transição nunca é aplicada duas vezes.
-      event_key: ["order", order.id, order.status, order.statusDetail, order.paymentStatus].join(":").slice(0, 200),
-      event_type: typeof body.action === "string" ? body.action.slice(0, 60) : "order",
-      payload_sha256: crypto.createHash("sha256").update(JSON.stringify(body)).digest("hex"),
-      provider_order_id: order.id,
-      provider_payment_id: order.paymentId,
-      external_reference: order.externalReference,
-      amount_cents: order.amountCents,
-      payment_status: paymentStatus,
-      status_detail: order.statusDetail
-    });
+    const result = await aplicarOrder(order, { eventType: typeof body.action === "string" ? body.action : "order", payloadHash: hashCorpo(body) });
+    console.log("mp_webhook", result?.result, result?.paymentStatus, result?.became_paid ? "virou_pago" : "");
     // Pagamento ainda não registrado (corrida com o checkout): pede reenvio.
     if (result?.result === "retry") return respond(res, 409, { result: "retry" });
-    // Pedido pago: envia para produção na Gubo (se SWC_GUBO_AUTO_SUBMIT=enabled). Falha aqui não
-    // desfaz o pagamento; fica registrada no histórico do pedido para novo envio.
-    if (result?.became_paid === true && result?.order_id) {
-      // Aviso por e-mail para a SWC (não bloqueia a resposta em caso de falha).
-      try { await notifyPaidOrder(result.order_id); }
-      catch (error) { console.error("owner_notify_failed", error?.status || null); }
-      stage = "gubo";
-      try { await submitPaidOrder(result.order_id); }
-      catch (error) { console.error("gubo_submit_failed", error?.status || null, error?.code || null); }
-    }
     return respond(res, 200, { result: result?.result || "processed" });
   } catch (error) {
     // Order inexistente no Mercado Pago (ex.: "simular notificação" do painel com id fictício): confirma e ignora.
