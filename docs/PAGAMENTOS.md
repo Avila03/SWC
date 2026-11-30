@@ -77,3 +77,14 @@ Quando o webhook confirma que o pedido **acabou de virar `paid`**, `lib/fulfillm
 Quando o webhook confirma que um pedido acabou de virar `paid`, `lib/notify-server.js` envia um e-mail para a SWC via Resend com número do pedido, peças (cor, tamanho, SKU), frete, total, endereço e contato. Idempotente (`Idempotency-Key: swc-paid-<id>`); registra `owner_notified` no histórico. Falha no e-mail não afeta o pagamento.
 
 Variáveis no Vercel (Production): `RESEND_API_KEY` (começa com `re_`), `SWC_ORDER_NOTIFY_EMAIL` (destino; aceita vários separados por vírgula). Opcional: `SWC_ORDER_NOTIFY_FROM` depois de verificar um domínio na Resend.
+
+## Teste real de R$ 1,00 (30/11/2026)
+
+Página interna `https://swampchill.com.br/teste-pix.html` (noindex, fora do menu) → `POST /api/teste-pix-real`.
+
+- Pix de **R$ 1,00 em produção** no Mercado Pago, valor fixo no servidor. Sem frete, sem endereço, sem Gubo.
+- Pedido gravado como `environment = production`, item `SWC-TESTE-PIX-1`. O webhook confirma, o aviso por e-mail sai
+  marcado como teste e o pedido aparece como aviso no SWC Central (dá para apagar o aviso lá).
+- Precisa de `MP_ACCESS_TOKEN` (credencial de **produção**, `APP_USR-...`) e `SWC_TESTE_REAL=enabled`.
+  Desligar: remover `SWC_TESTE_REAL`.
+- O webhook consulta a order com a credencial do mesmo ambiente do pagamento (teste ou produção).

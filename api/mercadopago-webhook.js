@@ -7,7 +7,7 @@
 
 const crypto = require("crypto");
 const { getOrderStatus, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
-const { dbRpc, isConfigured: databaseConfigured } = require("../lib/db-server");
+const { dbRpc, dbRequest, isConfigured: databaseConfigured } = require("../lib/db-server");
 const { submitPaidOrder } = require("../lib/fulfillment-server");
 const { notifyPaidOrder } = require("../lib/notify-server");
 
@@ -54,7 +54,7 @@ module.exports = async function handler(req, res) {
 
   const secret = process.env.MP_WEBHOOK_SECRET;
   // Sem segredo configurado: responde erro para o Mercado Pago tentar de novo mais tarde.
-  if (!secret || secret.length < 16 || !mpConfigured() || !databaseConfigured()) {
+  if (!secret || secret.length < 16 || !(mpConfigured("test") || mpConfigured("production")) || !databaseConfigured()) {
     return respond(res, 503, { error: "webhook_not_configured" });
   }
 
@@ -73,7 +73,15 @@ module.exports = async function handler(req, res) {
 
   let stage = "lookup";
   try {
-    const order = await getOrderStatus(dataId);
+    // A order é consultada com a credencial do mesmo ambiente do pagamento (teste ou produção).
+    const known = (await dbRequest("swc_payments", { params: { select: "environment", provider_order_id: "eq." + dataId, limit: "1" } }))?.[0]?.environment;
+    const envs = (known ? [known] : ["production", "test"]).filter(e => mpConfigured(e));
+    let order = null, lastError = null;
+    for (const env of envs) {
+      try { order = await getOrderStatus(dataId, env); break; }
+      catch (error) { lastError = error; if (!(error?.message === "mp_get_failed" && (error?.status === 404 || error?.status === 401 || error?.status === 403))) throw error; }
+    }
+    if (!order) throw lastError || Object.assign(new Error("mp_get_failed"), { status: 404 });
     if (!order.id || !order.externalReference || !/^SWC-\d{6}-[A-Z0-9]{6}$/.test(order.externalReference)) {
       return respond(res, 200, { result: "ignored" });
     }
