@@ -12,7 +12,7 @@ cabeçalhos do `vercel.json` (CSP, segurança, cache de `assets/`), executa `api
    - `MP_TEST_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`
    - `GUBO_ORDERS_API_KEY` (e `GUBO_API_KEY` se existir)
    - `SWC_TEST_CHECKOUT=enabled`
-   - `RESEND_API_KEY`, `SWC_ORDER_NOTIFY_EMAIL`, `SWC_ORDER_NOTIFY_FROM` (quando o e-mail for configurado)
+   - `MAIL_API_TOKEN`, `MAIL_MAILBOX_ID`, `SWC_ORDER_NOTIFY_EMAIL` (aviso de pedido pago por contato@swampchill.com.br; já configuradas)
    - **Não** criar `SWC_GUBO_AUTO_SUBMIT`.
 4. Domínio: conectar o domínio ao app e ativar o SSL.
 
