@@ -14,14 +14,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261130c">
-  <link rel="stylesheet" href="/gallery.css?v=20261130c">
-  <link rel="stylesheet" href="/pages.css?v=20261130c">
-  <link rel="stylesheet" href="/mobile.css?v=20261130c">
+  <link rel="stylesheet" href="/styles.css?v=20261130d">
+  <link rel="stylesheet" href="/gallery.css?v=20261130d">
+  <link rel="stylesheet" href="/pages.css?v=20261130d">
+  <link rel="stylesheet" href="/mobile.css?v=20261130d">
   <title>Checkout — Swamp Chill</title>
   <meta name="robots" content="noindex">
-  <script defer src="/swc-core.js?v=20261130c"></script>
-  <script defer src="/checkout.js?v=20261130c"></script>
+  <script defer src="/swc-core.js?v=20261130d"></script>
+  <script defer src="/checkout.js?v=20261130d"></script>
 </head>
 <body class="p-page c-page">
   <a class="skip-link" href="#conteudo">Ir para conteúdo</a>
@@ -38,6 +38,9 @@
     <div class="c-intro">
       <p class="g-kicker">SUA SELEÇÃO</p>
       <h1>Quase <em>sua.</em></h1>
+      <ol class="c-progress" id="c-progress" aria-label="Etapas do pedido">
+        <li data-p="1"><span>01</span>Sacola</li><li data-p="2"><span>02</span>Entrega</li><li data-p="3"><span>03</span>Dados</li><li data-p="4"><span>04</span>Pagamento</li>
+      </ol>
       <p class="c-test" id="c-test-note" hidden>Ambiente de testes: o Pix é gerado no sandbox do Mercado Pago e nenhum valor real é cobrado.</p>
     </div>
 
@@ -93,14 +96,23 @@
           <header class="c-step-head"><span class="c-step-n">04</span><h2 id="s4">Pagamento</h2></header>
           <div class="c-step-body">
             <div class="c-options c-methods" id="c-methods" role="radiogroup" aria-label="Forma de pagamento">
-              <label class="c-option"><input type="radio" name="pay" value="pix" checked><span class="c-option-t"><strong>Pix</strong><small>Aprovação na hora. O QR Code vale por 30 minutos.</small></span><b></b></label>
-              <label class="c-option" id="c-card-opt" hidden><input type="radio" name="pay" value="card"><span class="c-option-t"><strong>Cartão de crédito ou débito</strong><small>Em até 12x, conforme o seu cartão. Os dados do cartão vão direto para o Mercado Pago.</small></span><b></b></label>
+              <label class="c-option c-method"><input type="radio" name="pay" value="pix" checked>
+                <svg class="c-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 16 16 29 3 16Z"/><path d="M11 16h10M16 11v10"/></svg>
+                <span class="c-option-t"><strong>Pix <em class="c-tag">Aprovação na hora</em></strong><small>QR Code ou copia e cola. Vale por 30 minutos.</small></span><b id="c-pix-price"></b></label>
+              <label class="c-option c-method" id="c-card-opt" hidden><input type="radio" name="pay" value="card">
+                <svg class="c-ico" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="1"/><path d="M3 12h26M7 20h6"/></svg>
+                <span class="c-option-t"><strong>Cartão <em class="c-tag">Até 12x</em></strong><small>Crédito ou débito: Visa, Mastercard, Elo e American Express.</small></span><b id="c-card-price"></b></label>
             </div>
             <label class="c-consent"><input type="checkbox" id="f-consent"> Autorizo o uso destes dados para criar e entregar o meu pedido.</label>
             <p class="c-msg" id="c-pay-msg" role="status"></p>
             <div class="c-step-actions" id="c-pix-actions"><button type="button" class="p-btn c-pay" id="c-pay">Gerar Pix</button></div>
             <div class="c-card-box" id="c-card" hidden><div id="cardPaymentBrick_container"></div></div>
             <div class="c-result" id="c-result" hidden></div>
+            <ul class="c-trust" aria-label="Segurança do pagamento">
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3m-11 0h12v10H6V10Z"/></svg>Pagamento processado pelo Mercado Pago</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/></svg>Os dados do cartão não passam pela SWC</li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Confirmação por e-mail na hora</li>
+            </ul>
           </div>
         </section>
       </div>

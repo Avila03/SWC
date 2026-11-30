@@ -99,17 +99,21 @@ function validateInput(input) {
 
 // Mensagem para o cliente a partir do motivo da recusa do cartão (sem dados do cartão).
 function motivoRecusa(detalhe) {
-  const d = String(detalhe || "");
-  if (/insufficient_amount/.test(d)) return "Saldo ou limite insuficiente. Tente outro cartão ou pague com Pix.";
-  if (/bad_filled_security_code/.test(d)) return "Código de segurança incorreto. Confira e tente de novo.";
-  if (/bad_filled_date/.test(d)) return "Validade do cartão incorreta. Confira e tente de novo.";
-  if (/bad_filled/.test(d)) return "Algum dado do cartão está incorreto. Confira e tente de novo.";
-  if (/call_for_authorize/.test(d)) return "O banco pediu autorização. Ligue para o seu banco ou use outro cartão.";
-  if (/card_disabled/.test(d)) return "Cartão desabilitado. Ative com o seu banco ou use outro cartão.";
-  if (/duplicated_payment/.test(d)) return "Esse pagamento já foi feito. Confira seu e-mail antes de tentar de novo.";
-  if (/max_attempts/.test(d)) return "Limite de tentativas atingido. Use outro cartão ou pague com Pix.";
-  if (/high_risk|blacklist/.test(d)) return "Pagamento recusado por segurança. Tente outro cartão ou pague com Pix.";
-  return "Pagamento recusado. Confira os dados, tente outro cartão ou pague com Pix.";
+  const d = String(detalhe || "").toLowerCase();
+  const M = (titulo, dica, campo) => ({ titulo, dica, campo: campo || null });
+  if (/insufficient_amount|insufficient_funds/.test(d)) return M("Saldo ou limite insuficiente.", "Tente outro cartão ou pague com Pix.");
+  if (/security_code|cvv/.test(d)) return M("Código de segurança incorreto.", "Confira os 3 ou 4 números no verso do cartão.", "cvv");
+  if (/bad_filled_date|expiration|expired_card|card_expired/.test(d)) return M("Validade do cartão incorreta ou vencida.", "Confira mês e ano.", "date");
+  if (/bad_filled_card_number|invalid_card_number|card_number/.test(d)) return M("Número do cartão incorreto.", "Confira o número e tente de novo.", "number");
+  if (/bad_filled|insufficient_data|invalid_users|identification/.test(d)) return M("Algum dado não confere com o cartão.", "Confira nome e CPF do titular, como aparecem no cartão.", "holder");
+  if (/call_for_authorize|rejected_call/.test(d)) return M("O banco pediu para você autorizar a compra.", "Autorize no app do banco ou ligue para ele e tente de novo.");
+  if (/card_disabled|card_error|inactive/.test(d)) return M("Cartão bloqueado ou sem compras on-line.", "Ative o cartão para compras on-line no app do banco ou use outro.");
+  if (/duplicated/.test(d)) return M("Pagamento repetido.", "Esse pagamento já foi feito agora há pouco. Confira seu e-mail antes de tentar de novo.");
+  if (/max_attempts/.test(d)) return M("Muitas tentativas com este cartão.", "Espere um pouco, use outro cartão ou pague com Pix.");
+  if (/high_risk|blacklist|fraud|prevention/.test(d)) return M("Pagamento recusado pela análise de segurança.", "Isso não é um problema com você: tente outro cartão ou pague com Pix.");
+  if (/by_issuer|by_bank|rejected_other|other_reason/.test(d)) return M("O banco do cartão recusou o pagamento.", "Fale com o seu banco, tente outro cartão ou pague com Pix.");
+  if (/amount|min/.test(d)) return M("Valor não aceito para cartão.", "Pague com Pix.");
+  return M("Pagamento não aprovado.", "Confira os dados, tente outro cartão ou pague com Pix.");
 }
 
 function pixResponse(order, pix, env) {
@@ -226,7 +230,8 @@ const handlerFor = (env) => async function handler(req, res) {
       console.log("checkout_cartao", env, st, r.paymentStatusDetail || r.statusDetail || "");
       if (st === "approved") return respond(res, 201, { status: "paid", method: "card", orderReference: order.order_reference, totalCents: order.total_cents });
       if (st === "pending" || st === "in_process") return respond(res, 202, { status: "in_process", method: "card", orderReference: order.order_reference, totalCents: order.total_cents });
-      return respond(res, 402, { error: "card_rejected", message: motivoRecusa(r.paymentStatusDetail || r.statusDetail), orderReference: order.order_reference });
+      const motivo = motivoRecusa(r.paymentStatusDetail || r.statusDetail);
+      return respond(res, 402, { error: "card_rejected", message: motivo.titulo + " " + motivo.dica, reason: motivo, orderReference: order.order_reference });
     }
 
     // 3. Repetição da mesma chave: devolve o Pix já existente em vez de cobrar de novo.
@@ -264,10 +269,11 @@ const handlerFor = (env) => async function handler(req, res) {
     return respond(res, 201, pixResponse(order, pix, env));
   } catch (error) {
     // Sem dados pessoais nos logs: só etapa e códigos curtos.
-    console.error(env === "production" ? "checkout_failed" : "checkout_test_failed", stage, error?.message, error?.status || null, error?.code || null);
+    console.error(env === "production" ? "checkout_failed" : "checkout_test_failed", stage, error?.message, error?.status || null, error?.code || null, error?.detail || "");
     if (error?.name === "AbortError") return respond(res, 504, { error: "upstream_timeout", phase: stage });
     if (stage === "card" && error?.message === "mp_card_failed" && error.status >= 400 && error.status < 500) {
-      return respond(res, 402, { error: "card_rejected", message: "Não foi possível processar o cartão. Confira os dados ou pague com Pix." });
+      const motivo = motivoRecusa(error.detail || error.code);
+      return respond(res, 402, { error: "card_rejected", message: motivo.titulo + " " + motivo.dica, reason: motivo });
     }
     return respond(res, 502, { error: "checkout_failed", phase: stage, code: error?.code || null });
   }

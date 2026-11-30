@@ -109,6 +109,9 @@
   function go(step) {
     current = step;
     if (step === 4 && payMethod === "card") setTimeout(montarCartao, 0);
+    document.querySelectorAll("#c-progress li").forEach(li => {
+      const n = Number(li.dataset.p); li.classList.toggle("is-active", n === step); li.classList.toggle("is-done", n < step);
+    });
     document.querySelectorAll(".c-step").forEach(sec => {
       const n = Number(sec.dataset.step);
       sec.classList.toggle("is-open", n === step);
@@ -248,7 +251,7 @@
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.status === "awaiting_payment") { showPix(d); return; }
       if (r.status === 422 || r.status === 409) attempt = { key: null, fp: null };
-      msg.textContent = ERR[d.error] || "Não foi possível gerar o Pix agora. Tente de novo.";
+      avisoErro(ERR[d.error] || "Não foi possível gerar o Pix agora.", ERR[d.error] ? "" : "Tente de novo em instantes.");
       if (d.error === "shipping_option_changed") { invalidateQuote(); go(2); }
     } catch (_) {
       msg.textContent = "Falha de conexão. Tente de novo; o mesmo pedido será reaproveitado.";
@@ -268,7 +271,15 @@
       box.append(code, copy);
     }
     if (d.pix?.ticketUrl) { const a = S.el("a", "g-link", "Abrir instruções do Pix →"); a.href = d.pix.ticketUrl; a.target = "_blank"; a.rel = "noopener noreferrer"; box.append(a); }
-    box.append(S.el("p", "c-note", "Total " + S.money(d.totalCents) + ". Assim que o pagamento for confirmado, seu pedido segue para produção."));
+    const como = S.el("ol", "c-howto");
+    ["Abra o app do seu banco e entre na área Pix.", "Escaneie o QR Code ou cole o código copiado.", "Confirme " + S.money(d.totalCents) + ". Esta tela atualiza sozinha."].forEach(t => como.append(S.el("li", "", t)));
+    box.append(como);
+    if (d.pix?.expiresAt) {
+      const fim = new Date(d.pix.expiresAt).getTime(), timer = S.el("p", "c-timer");
+      const tic = () => { const r = Math.max(0, fim - Date.now()); timer.textContent = r ? "EXPIRA EM " + String(Math.floor(r / 60000)).padStart(2, "0") + ":" + String(Math.floor(r % 60000 / 1000)).padStart(2, "0") : "PIX EXPIRADO"; if (r && box.isConnected && !box.classList.contains("is-paid")) setTimeout(tic, 1000); };
+      if (isFinite(fim)) { tic(); box.append(timer); }
+    }
+    box.dataset.total = String(d.totalCents); box.dataset.metodo = "pix";
     box.hidden = false;
     $("#c-methods").hidden = true; $("#c-card").hidden = true;
     document.querySelector(".c-consent").hidden = true;
@@ -289,14 +300,7 @@
       try {
         const r = await fetch("/api/order-status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderReference: reference, key }) });
         const d = await r.json().catch(() => ({}));
-        if (d.status === "paid") {
-          box.replaceChildren(
-            S.el("p", "g-kicker", "PEDIDO " + reference),
-            S.el("h3", "", "Pagamento confirmado."),
-            S.el("p", "c-note", "Sua peça entrou na fila de produção. Guarde o número do pedido."),
-            Object.assign(S.el("a", "p-btn", "Voltar à loja"), { href: "/" }));
-          box.classList.add("is-paid"); return;
-        }
+        if (d.status === "paid") { telaConfirmado(box, reference, box.dataset.total ? Number(box.dataset.total) : totalCents(), box.dataset.metodo || "pix"); return; }
         if (d.status === "cancelled") { status.textContent = "Este Pix expirou ou foi cancelado. Gere um novo pedido para continuar."; return; }
       } catch (_) { /* tenta de novo */ }
       if (tries < 180) setTimeout(tick, document.hidden ? 15000 : 6000);
@@ -304,6 +308,39 @@
     };
     setTimeout(tick, 6000);
   }
+
+  // ---------- Avisos e confirmação ----------
+  function avisoErro(titulo, dica) {
+    const m = $("#c-pay-msg"); m.replaceChildren();
+    if (!titulo) return;
+    const box = S.el("div", "c-alert"); box.setAttribute("role", "alert");
+    box.append(S.el("strong", "", titulo)); if (dica) box.append(S.el("span", "", dica));
+    m.append(box);
+  }
+  function telaConfirmado(box, reference, totalCents, metodo) {
+    const semEnvio = service?.service === "sem-envio";
+    const ico = S.el("span", "c-done-ico");
+    ico.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>';
+    const passos = S.el("ol", "c-steps-next");
+    const passo = (ok, t, d) => { const li = S.el("li", ok ? "ok" : ""); li.append(S.el("strong", "", t), S.el("span", "", d)); passos.append(li); };
+    passo(true, "Pagamento confirmado", (metodo === "card" ? "Cartão" : "Pix") + " · " + S.money(totalCents));
+    passo(true, "Confirmação enviada", "Mandamos os detalhes para " + (val("#f-email") || "o seu e-mail") + ".");
+    if (!semEnvio) {
+      passo(false, "Produção da peça", "Cada peça é feita sob demanda, pra você.");
+      passo(false, "Envio", "Quando sair para entrega, você recebe as informações pelo e-mail.");
+    }
+    const voltar = Object.assign(S.el("a", "p-btn", "Voltar à loja"), { href: "/" });
+    box.replaceChildren(ico, S.el("p", "c-ref", "PEDIDO " + reference), S.el("h3", "", "Pedido confirmado."), passos, voltar);
+    box.classList.add("is-paid"); box.hidden = false;
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  // preço ao lado de cada forma de pagamento acompanha o total
+  const atualizarPrecos = () => {
+    const t = totalCents();
+    $("#c-pix-price").textContent = t ? S.money(t) : "";
+    $("#c-card-price").textContent = t ? "até 12x" : "";
+  };
+  new MutationObserver(atualizarPrecos).observe($("#t-total"), { childList: true, characterData: true, subtree: true });
 
   // ---------- Cartão (Card Payment Brick do Mercado Pago) ----------
   const totalCents = () => lines().reduce((t, l) => t + l.product.priceCents * l.quantity, 0) + (service ? service.priceCents : 0);
@@ -351,7 +388,7 @@
     if (!validateData()) { go(3); throw new Error("data"); }
     const fp = JSON.stringify(["card", cart, digits(val("#f-cep")), service.service]);
     if (!attempt.key || attempt.fp !== fp) attempt = { key: crypto.randomUUID(), fp };
-    msg.textContent = "Processando o pagamento…";
+    avisoErro(""); msg.textContent = "Processando o pagamento…";
     let d = {}, r = null;
     try {
       r = await fetch(endpoint, {
@@ -370,7 +407,8 @@
     if (r.ok && d.status === "in_process") { await desmontarCartao(); return cartaoEmAnalise(d); }
     // recusado ou erro: o token do cartão já foi usado, então o próximo envio é um pedido novo
     attempt = { key: null, fp: null };
-    msg.textContent = d.message || ERR[d.error] || "Não foi possível pagar com o cartão. Tente de novo ou use o Pix.";
+    if (d.reason?.titulo) avisoErro(d.reason.titulo, d.reason.dica);
+    else avisoErro(ERR[d.error] || "Não foi possível pagar com o cartão.", "Tente de novo ou pague com Pix.");
     if (d.error === "shipping_option_changed") { invalidateQuote(); go(2); }
     await desmontarCartao(); montarCartao();
   }
@@ -382,17 +420,13 @@
   }
   function cartaoPago(d) {
     fecharPagamento();
-    const box = $("#c-result"); box.replaceChildren(
-      S.el("p", "g-kicker", "PEDIDO " + d.orderReference),
-      S.el("h3", "", "Pagamento confirmado."),
-      S.el("p", "c-note", "Total " + S.money(d.totalCents) + ". Você recebe a confirmação por e-mail. Guarde o número do pedido."),
-      Object.assign(S.el("a", "p-btn", "Voltar à loja"), { href: "/" }));
-    box.classList.add("is-paid"); box.hidden = false; box.scrollIntoView({ behavior: "smooth", block: "center" });
+    telaConfirmado($("#c-result"), d.orderReference, d.totalCents, "card");
   }
   function cartaoEmAnalise(d) {
     fecharPagamento();
     const box = $("#c-result"); box.replaceChildren(S.el("p", "g-kicker", "PEDIDO " + d.orderReference), S.el("h3", "", "Pagamento em análise."));
     const status = S.el("p", "c-status", "O Mercado Pago está analisando o pagamento. Avisamos por e-mail assim que for aprovado."); status.setAttribute("role", "status");
+    box.dataset.total = String(d.totalCents); box.dataset.metodo = "card";
     box.append(status); box.hidden = false;
     watchPayment(d.orderReference, attempt.key, box, status);
   }
