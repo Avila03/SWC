@@ -12,7 +12,8 @@
   "collections": [
     {
       "id": "especimes",
-      "name": "Espécimes"
+      "name": "Espécimes",
+      "hidden": true
     },
     {
       "id": "fixa",
