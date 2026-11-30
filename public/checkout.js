@@ -15,7 +15,8 @@
   let quotedFor = "";       // CEP + sacola usados na cotação
   let current = 1;
   let attempt = { key: null, fp: null };
-  let testEnabled = false;
+  let testEnabled = false;  // algum modo de pagamento ligado (produção ou teste)
+  let endpoint = "/api/checkout";
   let busy = false;
 
   const ERR = {
@@ -229,7 +230,7 @@
     if (!attempt.key || attempt.fp !== fp) attempt = { key: crypto.randomUUID(), fp };
     busy = true; const btn = $("#c-pay"); btn.disabled = true; btn.textContent = "Gerando Pix…"; msg.textContent = "";
     try {
-      const r = await fetch("/api/checkout-test", {
+      const r = await fetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idempotencyKey: attempt.key, consent: true,
@@ -308,9 +309,11 @@
     go(1);
     try {
       const r = await fetch("/api/mercadopago-readiness", { cache: "no-store" }).then(x => x.json());
-      testEnabled = r?.testCheckoutEnabled === true;
-    } catch (_) { testEnabled = false; }
-    $("#c-test-note").hidden = !testEnabled;
+      const live = r?.checkoutEnabled === true, test = !live && r?.testCheckoutEnabled === true;
+      testEnabled = live || test;
+      endpoint = live ? "/api/checkout" : "/api/checkout-test";
+      $("#c-test-note").hidden = !test;
+    } catch (_) { testEnabled = false; $("#c-test-note").hidden = true; }
     if (!testEnabled) { $("#c-pay").disabled = true; $("#c-pay").textContent = "Pagamento em preparação"; }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

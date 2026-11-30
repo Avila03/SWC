@@ -78,13 +78,19 @@ Quando o webhook confirma que um pedido acabou de virar `paid`, `lib/notify-serv
 
 Variáveis no Vercel (Production): `RESEND_API_KEY` (começa com `re_`), `SWC_ORDER_NOTIFY_EMAIL` (destino; aceita vários separados por vírgula). Opcional: `SWC_ORDER_NOTIFY_FROM` depois de verificar um domínio na Resend.
 
-## Teste real de R$ 1,00 (30/11/2026)
+## Checkout real (produção) — 30/11/2026
 
-Página interna `https://swampchill.com.br/teste-pix.html` (noindex, fora do menu) → `POST /api/teste-pix-real`.
+`POST /api/checkout` usa o mesmo código do teste (`api/checkout-test.js`) no modo produção: Pix real do Mercado Pago,
+frete cotado na Gubo com a chave de produção e pedido gravado como `environment = production`.
 
-- Pix de **R$ 1,00 em produção** no Mercado Pago, valor fixo no servidor. Sem frete, sem endereço, sem Gubo.
-- Pedido gravado como `environment = production`, item `SWC-TESTE-PIX-1`. O webhook confirma, o aviso por e-mail sai
-  marcado como teste e o pedido aparece como aviso no SWC Central (dá para apagar o aviso lá).
-- Precisa de `MP_ACCESS_TOKEN` (credencial de **produção**, `APP_USR-...`) e `SWC_TESTE_REAL=enabled`.
-  Desligar: remover `SWC_TESTE_REAL`.
-- O webhook consulta a order com a credencial do mesmo ambiente do pagamento (teste ou produção).
+Liga só quando estas variáveis existem no hPanel (Node.js do swampchill.com.br):
+- `SWC_CHECKOUT=enabled`
+- `MP_ACCESS_TOKEN` — credencial de **produção** do Mercado Pago (`APP_USR-...`)
+- `MP_WEBHOOK_SECRET` — assinatura secreta do webhook (modo produtivo)
+- `GUBO_ORDERS_API_KEY` — chave de **produção** da Gubo (usada só para o frete)
+
+O checkout da loja escolhe sozinho: produção se `checkoutEnabled`, senão teste se `testCheckoutEnabled`.
+O webhook consulta a order com a credencial do mesmo ambiente do pagamento.
+
+**Produção na Gubo é manual**: o pedido pago gera e-mail para contato@swampchill.com.br e aviso no SWC Central.
+Não criar `SWC_GUBO_AUTO_SUBMIT`. Desligar as vendas: remover `SWC_CHECKOUT`.

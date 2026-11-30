@@ -1,6 +1,8 @@
-// SWC — Checkout Pix em AMBIENTE DE TESTE.
-// Cria o pedido no banco (MySQL) (transacional e idempotente) e gera a cobrança Pix de teste no Mercado Pago.
-// Desligado por padrão: só responde quando SWC_TEST_CHECKOUT=enabled no Vercel.
+// SWC — Checkout Pix. Este arquivo atende o modo de TESTE (/api/checkout-test); api/checkout.js usa o mesmo
+// código no modo de PRODUÇÃO (/api/checkout), com cobrança real.
+// Cria o pedido no banco (MySQL) (transacional e idempotente) e gera a cobrança Pix no Mercado Pago.
+// Teste: só com SWC_TEST_CHECKOUT=enabled, chave gubo_test_ e MP_TEST_ACCESS_TOKEN.
+// Produção: só com SWC_CHECKOUT=enabled, chave de produção da Gubo e MP_ACCESS_TOKEN (APP_USR-).
 // O retorno do navegador NUNCA confirma pagamento; a confirmação virá do webhook assinado.
 "use strict";
 
@@ -81,10 +83,10 @@ function validateInput(input) {
   return { idempotencyKey, name, email, phone, cpf, cep, address, service, items: input.items };
 }
 
-function pixResponse(order, pix) {
+function pixResponse(order, pix, env) {
   return {
     status: "awaiting_payment",
-    sandbox: true,
+    sandbox: env !== "production",
     orderReference: order.order_reference,
     totalCents: order.total_cents,
     pix: {
@@ -93,21 +95,30 @@ function pixResponse(order, pix) {
       ticketUrl: pix.ticketUrl,
       expiresAt: pix.expiresAt
     },
-    message: "Pix de teste gerado. A confirmação do pagamento só acontece pelo webhook do Mercado Pago."
+    message: env === "production" ? "Pix gerado. A confirmação do pagamento acontece pelo Mercado Pago."
+      : "Pix de teste gerado. A confirmação do pagamento só acontece pelo webhook do Mercado Pago."
   };
 }
 
-module.exports = async function handler(req, res) {
+function modoLigado(env) {
+  const guboKey = process.env.GUBO_ORDERS_API_KEY;
+  if (env === "production") {
+    return process.env.SWC_CHECKOUT === "enabled" && typeof guboKey === "string" && guboKey.length > 10 &&
+      !guboKey.startsWith("gubo_test_") && mpConfigured("production") && databaseConfigured();
+  }
+  return process.env.SWC_TEST_CHECKOUT === "enabled" && typeof guboKey === "string" && guboKey.startsWith("gubo_test_") &&
+    mpConfigured("test") && databaseConfigured();
+}
+
+const handlerFor = (env) => async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return respond(res, 405, { error: "method_not_allowed" }); }
 
-  // Trava principal: sem a flag explícita, nenhum pedido é criado.
-  if (process.env.SWC_TEST_CHECKOUT !== "enabled") return respond(res, 503, { error: "checkout_disabled" });
+  // Trava principal: sem a flag explícita e as chaves do mesmo ambiente, nenhum pedido é criado.
+  if (process.env[env === "production" ? "SWC_CHECKOUT" : "SWC_TEST_CHECKOUT"] !== "enabled") return respond(res, 503, { error: "checkout_disabled" });
+  if (!modoLigado(env)) return respond(res, 503, { error: env === "production" ? "checkout_not_configured" : "test_mode_not_configured" });
   const guboKey = process.env.GUBO_ORDERS_API_KEY;
-  if (!guboKey || !guboKey.startsWith("gubo_test_") || !databaseConfigured() || !mpConfigured()) {
-    return respond(res, 503, { error: "test_mode_not_configured" });
-  }
   if (limited(req)) return respond(res, 429, { error: "too_many_requests" });
   if (!String(req.headers["content-type"] || "").toLowerCase().includes("application/json")) return respond(res, 415, { error: "json_required" });
   if (Number(req.headers["content-length"] || 0) > 6000) return respond(res, 413, { error: "payload_too_large" });
@@ -134,7 +145,7 @@ module.exports = async function handler(req, res) {
     stage = "order";
     const order = await dbRpc("swc_create_order", {
       idempotency_key: input.idempotencyKey,
-      environment: "test",
+      environment: env,
       customer_name: input.name,
       customer_email: input.email,
       customer_phone: input.phone,
@@ -164,14 +175,15 @@ module.exports = async function handler(req, res) {
       const payments = await dbRequest("swc_payments", {
         params: { select: "provider_order_id", order_id: "eq." + order.order_id, order: "created_at.desc", limit: "1" }
       });
-      const pix = await getOrder(payments?.[0]?.provider_order_id);
-      return respond(res, 200, pixResponse(order, pix));
+      const pix = await getOrder(payments?.[0]?.provider_order_id, env);
+      return respond(res, 200, pixResponse(order, pix, env));
     }
 
     // 4. Cobrança Pix de teste com chave idempotente estável por pedido.
     stage = "payment";
     const [firstName, ...rest] = input.name.split(" ");
     const pix = await createPixOrder({
+      environment: env,
       idempotencyKey: "swc-pix-" + order.order_id,
       externalReference: order.order_reference,
       totalCents: order.total_cents,
@@ -188,11 +200,15 @@ module.exports = async function handler(req, res) {
       provider_payment_id: pix.providerPaymentId,
       expires_at: pix.expiresAt || new Date(Date.now() + 30 * 60000).toISOString()
     });
-    return respond(res, 201, pixResponse(order, pix));
+    return respond(res, 201, pixResponse(order, pix, env));
   } catch (error) {
     // Sem dados pessoais nos logs: só etapa e códigos curtos.
-    console.error("checkout_test_failed", stage, error?.message, error?.status || null, error?.code || null);
+    console.error(env === "production" ? "checkout_failed" : "checkout_test_failed", stage, error?.message, error?.status || null, error?.code || null);
     if (error?.name === "AbortError") return respond(res, 504, { error: "upstream_timeout", phase: stage });
     return respond(res, 502, { error: "checkout_failed", phase: stage, code: error?.code || null });
   }
 };
+
+module.exports = handlerFor("test");
+module.exports.handlerFor = handlerFor;
+module.exports.modoLigado = modoLigado;

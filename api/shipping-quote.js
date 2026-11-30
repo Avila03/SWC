@@ -20,7 +20,7 @@ module.exports=async function handler(req,res) {
   res.setHeader("X-Content-Type-Options","nosniff");
   if(req.method!=="POST"){res.setHeader("Allow","POST");return respond(res,405,{error:"method_not_allowed"});}
   const key=process.env.GUBO_ORDERS_API_KEY;
-  if(!key||!key.startsWith("gubo_test_"))return respond(res,503,{error:"test_mode_not_configured"});
+  if(!key||!(key.startsWith("gubo_test_")||process.env.SWC_CHECKOUT==="enabled"))return respond(res,503,{error:"test_mode_not_configured"});
   if(limited(req))return respond(res,429,{error:"too_many_requests"});
   if(!String(req.headers["content-type"]||"").toLowerCase().includes("application/json"))return respond(res,415,{error:"json_required"});
   if(Number(req.headers["content-length"]||0)>3500)return respond(res,413,{error:"payload_too_large"});
