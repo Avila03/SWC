@@ -37,16 +37,16 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/triade-x-verso/preto-costas.webp",
-          "front": "/assets/pecas/triade-x-verso/preto-frente.webp"
+          "back": "/assets/pecas/triade-x-verso/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/triade-x-verso/preto-frente.webp?v=20261130r"
         },
         "Branco": {
-          "back": "/assets/pecas/triade-x-verso/branco-costas.webp",
-          "front": "/assets/pecas/triade-x-verso/branco-frente.webp"
+          "back": "/assets/pecas/triade-x-verso/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/triade-x-verso/branco-frente.webp?v=20261130r"
         },
         "Verde Musgo": {
-          "back": "/assets/pecas/triade-x-verso/verde-musgo-costas.webp",
-          "front": "/assets/pecas/triade-x-verso/verde-musgo-frente.webp"
+          "back": "/assets/pecas/triade-x-verso/verde-musgo-costas.webp?v=20261130r",
+          "front": "/assets/pecas/triade-x-verso/verde-musgo-frente.webp?v=20261130r"
         }
       },
       "guboProductCode": "P261111511"
@@ -68,16 +68,16 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/sombra-viva/preto-costas.webp",
-          "front": "/assets/pecas/sombra-viva/preto-frente.webp"
+          "back": "/assets/pecas/sombra-viva/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/sombra-viva/preto-frente.webp?v=20261130r"
         },
         "Branco": {
-          "back": "/assets/pecas/sombra-viva/branco-costas.webp",
-          "front": "/assets/pecas/sombra-viva/branco-frente.webp"
+          "back": "/assets/pecas/sombra-viva/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/sombra-viva/branco-frente.webp?v=20261130r"
         },
         "Verde Musgo": {
-          "back": "/assets/pecas/sombra-viva/verde-musgo-costas.webp",
-          "front": "/assets/pecas/sombra-viva/verde-musgo-frente.webp"
+          "back": "/assets/pecas/sombra-viva/verde-musgo-costas.webp?v=20261130r",
+          "front": "/assets/pecas/sombra-viva/verde-musgo-frente.webp?v=20261130r"
         }
       },
       "guboProductCode": "ES - Sombra",
@@ -100,16 +100,16 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/simbionte/preto-costas.webp",
-          "front": "/assets/pecas/simbionte/preto-frente.webp"
+          "back": "/assets/pecas/simbionte/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/simbionte/preto-frente.webp?v=20261130r"
         },
         "Branco": {
-          "back": "/assets/pecas/simbionte/branco-costas.webp",
-          "front": "/assets/pecas/simbionte/branco-frente.webp"
+          "back": "/assets/pecas/simbionte/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/simbionte/branco-frente.webp?v=20261130r"
         },
         "Verde Musgo": {
-          "back": "/assets/pecas/simbionte/verde-musgo-costas.webp",
-          "front": "/assets/pecas/simbionte/verde-musgo-frente.webp"
+          "back": "/assets/pecas/simbionte/verde-musgo-costas.webp?v=20261130r",
+          "front": "/assets/pecas/simbionte/verde-musgo-frente.webp?v=20261130r"
         }
       },
       "guboProductCode": "ES - Simbionte"
@@ -131,16 +131,16 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/fogo-selvagem/preto-costas.webp",
-          "front": "/assets/pecas/fogo-selvagem/preto-frente.webp"
+          "back": "/assets/pecas/fogo-selvagem/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/fogo-selvagem/preto-frente.webp?v=20261130r"
         },
         "Branco": {
-          "back": "/assets/pecas/fogo-selvagem/branco-costas.webp",
-          "front": "/assets/pecas/fogo-selvagem/branco-frente.webp"
+          "back": "/assets/pecas/fogo-selvagem/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/fogo-selvagem/branco-frente.webp?v=20261130r"
         },
         "Verde Musgo": {
-          "back": "/assets/pecas/fogo-selvagem/verde-musgo-costas.webp",
-          "front": "/assets/pecas/fogo-selvagem/verde-musgo-frente.webp"
+          "back": "/assets/pecas/fogo-selvagem/verde-musgo-costas.webp?v=20261130r",
+          "front": "/assets/pecas/fogo-selvagem/verde-musgo-frente.webp?v=20261130r"
         }
       },
       "lookbook": "/assets/pecas/fogo-selvagem/conjunto.webp"
@@ -162,16 +162,16 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/pantano-vivo/preto-costas.webp",
-          "front": "/assets/pecas/pantano-vivo/preto-frente.webp"
+          "back": "/assets/pecas/pantano-vivo/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/pantano-vivo/preto-frente.webp?v=20261130r"
         },
         "Branco": {
-          "back": "/assets/pecas/pantano-vivo/branco-costas.webp",
-          "front": "/assets/pecas/pantano-vivo/branco-frente.webp"
+          "back": "/assets/pecas/pantano-vivo/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/pantano-vivo/branco-frente.webp?v=20261130r"
         },
         "Verde Musgo": {
-          "back": "/assets/pecas/pantano-vivo/verde-musgo-costas.webp",
-          "front": "/assets/pecas/pantano-vivo/verde-musgo-frente.webp"
+          "back": "/assets/pecas/pantano-vivo/verde-musgo-costas.webp?v=20261130r",
+          "front": "/assets/pecas/pantano-vivo/verde-musgo-frente.webp?v=20261130r"
         }
       },
       "guboProductCode": "ES - Pântano Vivo",
@@ -194,16 +194,16 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/all-in/preto-costas.webp",
-          "front": "/assets/pecas/all-in/preto-frente.webp"
+          "back": "/assets/pecas/all-in/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/all-in/preto-frente.webp?v=20261130r"
         },
         "Cinza": {
-          "back": "/assets/pecas/all-in/cinza-costas.webp",
-          "front": "/assets/pecas/all-in/cinza-frente.webp"
+          "back": "/assets/pecas/all-in/cinza-costas.webp?v=20261130r",
+          "front": "/assets/pecas/all-in/cinza-frente.webp?v=20261130r"
         },
         "Verde Musgo": {
-          "back": "/assets/pecas/all-in/verde-musgo-costas.webp",
-          "front": "/assets/pecas/all-in/verde-musgo-frente.webp"
+          "back": "/assets/pecas/all-in/verde-musgo-costas.webp?v=20261130r",
+          "front": "/assets/pecas/all-in/verde-musgo-frente.webp?v=20261130r"
         }
       }
     },
@@ -223,12 +223,12 @@
       "defaultColor": "Off-white",
       "imagesByColor": {
         "Cinza": {
-          "back": "/assets/pecas/anjo/cinza-costas.webp",
-          "front": "/assets/pecas/anjo/cinza-frente.webp"
+          "back": "/assets/pecas/anjo/cinza-costas.webp?v=20261130r",
+          "front": "/assets/pecas/anjo/cinza-frente.webp?v=20261130r"
         },
         "Off-white": {
-          "back": "/assets/pecas/anjo/off-white-costas.webp",
-          "front": "/assets/pecas/anjo/off-white-frente.webp"
+          "back": "/assets/pecas/anjo/off-white-costas.webp?v=20261130r",
+          "front": "/assets/pecas/anjo/off-white-frente.webp?v=20261130r"
         }
       }
     },
@@ -272,8 +272,8 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/pit-stop-33/preto-costas.webp",
-          "front": "/assets/pecas/pit-stop-33/preto-frente.webp"
+          "back": "/assets/pecas/pit-stop-33/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/pit-stop-33/preto-frente.webp?v=20261130r"
         }
       }
     },
@@ -292,8 +292,8 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/8-bits/preto-costas.webp",
-          "front": "/assets/pecas/8-bits/preto-frente.webp"
+          "back": "/assets/pecas/8-bits/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/8-bits/preto-frente.webp?v=20261130r"
         }
       }
     },
@@ -312,8 +312,8 @@
       "defaultColor": "Branco",
       "imagesByColor": {
         "Branco": {
-          "back": "/assets/pecas/different-frequencies-her/branco-costas.webp",
-          "front": "/assets/pecas/different-frequencies-her/branco-frente.webp"
+          "back": "/assets/pecas/different-frequencies-her/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/different-frequencies-her/branco-frente.webp?v=20261130r"
         }
       },
       "lookbook": "/assets/pecas/different-frequencies-her/conjunto.webp"
@@ -333,8 +333,8 @@
       "defaultColor": "Branco",
       "imagesByColor": {
         "Branco": {
-          "back": "/assets/pecas/different-frequencies-him/branco-costas.webp",
-          "front": "/assets/pecas/different-frequencies-him/branco-frente.webp"
+          "back": "/assets/pecas/different-frequencies-him/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/different-frequencies-him/branco-frente.webp?v=20261130r"
         }
       },
       "lookbook": "/assets/pecas/different-frequencies-him/conjunto.webp"
@@ -354,8 +354,8 @@
       "defaultColor": "Branco",
       "imagesByColor": {
         "Branco": {
-          "back": "/assets/pecas/making-smoke/branco-costas.webp",
-          "front": "/assets/pecas/making-smoke/branco-frente.webp"
+          "back": "/assets/pecas/making-smoke/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/making-smoke/branco-frente.webp?v=20261130r"
         }
       }
     },
@@ -375,12 +375,12 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/overdriver/preto-costas.webp",
-          "front": "/assets/pecas/overdriver/preto-frente.webp"
+          "back": "/assets/pecas/overdriver/preto-costas.webp?v=20261130r",
+          "front": "/assets/pecas/overdriver/preto-frente.webp?v=20261130r"
         },
         "Branco": {
-          "back": "/assets/pecas/overdriver/branco-costas.webp",
-          "front": "/assets/pecas/overdriver/branco-frente.webp"
+          "back": "/assets/pecas/overdriver/branco-costas.webp?v=20261130r",
+          "front": "/assets/pecas/overdriver/branco-frente.webp?v=20261130r"
         }
       }
     },
