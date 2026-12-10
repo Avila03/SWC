@@ -1,0 +1,19 @@
+/* SWC — Site vivo: água na abertura e raízes em gravura até a vitrine (ver vivo.js) */
+.g-hero .vivo-water{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;touch-action:pan-y}
+.g-hero.vivo-on{background:#0a2214}
+.g-hero.vivo-on .g-emblem,.g-hero.vivo-on .g-emblem-reflex{visibility:hidden}
+.g-hero.vivo-on .g-water,.g-hero.vivo-on .g-ghost-num{display:none}
+.g-hero.vivo-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;z-index:-1;background:linear-gradient(90deg,transparent,rgba(240,214,120,.32) 30%,rgba(240,214,120,.1) 70%,transparent)}
+
+.g-collection.vivo-roots{position:relative;isolation:isolate;padding-top:0;background:linear-gradient(180deg,#0a2214 0,#0d2617 clamp(240px,30vw,400px),var(--g-base) clamp(520px,60vw,760px))}
+.vivo-roots .g-root-node,.vivo-roots .g-ghost-num{display:none}
+.vivo-band{height:clamp(240px,30vw,400px)}
+.vivo-roots-back,.vivo-roots-front{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.vivo-roots-back{z-index:0}.vivo-roots-front{z-index:3}
+.vivo-roots > :not(canvas){position:relative;z-index:1}
+.vivo-roots .product-card{transition:filter .45s}
+.vivo-roots .product-visual{transition:outline-color .45s,box-shadow .45s}
+.vivo-roots .g-products.vivo-has-sel .product-card:not(.vivo-lit){filter:saturate(.5) brightness(.6)}
+.vivo-roots .product-card.vivo-lit .product-visual{outline-color:rgba(176,151,50,.75);box-shadow:0 30px 70px -34px rgba(0,0,0,.9)}
+.vivo-roots .product-card.vivo-lit h3{color:var(--g-gold)}
+@media (prefers-reduced-motion:reduce){.vivo-roots .product-card,.vivo-roots .product-visual{transition:none}}
