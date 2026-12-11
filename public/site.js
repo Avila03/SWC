@@ -95,6 +95,18 @@
       : [0, 1, 2, 3, 4, 5].map(() => { const s = el("span"); s.append(emblem()); return s; })));
   }
 
+
+  // Link "Conta" no topo, ao lado da sacola (em todas as páginas que têm a sacola)
+  function contaLink() {
+    const bag = $(".g-actions .bag-trigger");
+    if (!bag || $(".g-account")) return;
+    const a = el("a", "g-account"); a.href = "/conta.html"; a.setAttribute("aria-label", "Minha conta");
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>';
+    a.append(el("span", "", "Conta"));
+    bag.before(a);
+  }
+  contaLink();
+
   function start(site) {
     renderContacts(site); renderFooter(site); renderCountdown(site); renderLookbook(site); renderInstagram(site);
   }

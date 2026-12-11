@@ -128,3 +128,62 @@ CREATE TABLE IF NOT EXISTS swc_order_events (
   CONSTRAINT swc_order_events_source_chk CHECK (source IN ('swc','mercado_pago','gubo','system')),
   CONSTRAINT swc_order_events_order_fk FOREIGN KEY (order_id) REFERENCES swc_orders(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------- Contas de cliente (login por código no e-mail; sem senha guardada) ----------
+-- Os pedidos de uma conta são os feitos com o mesmo e-mail (o código prova que a pessoa é dona dele).
+-- Cartão nunca é guardado aqui.
+
+CREATE TABLE IF NOT EXISTS swc_customers (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  name VARCHAR(200) NULL,
+  phone VARCHAR(40) NULL,
+  document VARCHAR(20) NULL,
+  preferred_payment VARCHAR(10) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  last_login_at DATETIME(3) NULL,
+  UNIQUE KEY swc_customers_email_key (email),
+  CONSTRAINT swc_customers_pay_chk CHECK (preferred_payment IS NULL OR preferred_payment IN ('pix','card'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS swc_customer_addresses (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  customer_id CHAR(36) NOT NULL,
+  label VARCHAR(40) NULL,
+  postal_code VARCHAR(12) NOT NULL,
+  street VARCHAR(160) NOT NULL,
+  number VARCHAR(20) NOT NULL,
+  complement VARCHAR(80) NULL,
+  district VARCHAR(100) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  state CHAR(2) NOT NULL,
+  is_default TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY swc_customer_addresses_customer_idx (customer_id),
+  CONSTRAINT swc_customer_addresses_customer_fk FOREIGN KEY (customer_id) REFERENCES swc_customers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS swc_login_codes (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  code_hash CHAR(64) NOT NULL,
+  attempts INT NOT NULL DEFAULT 0,
+  expires_at DATETIME(3) NOT NULL,
+  used_at DATETIME(3) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY swc_login_codes_email_created_idx (email, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS swc_sessions (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  customer_id CHAR(36) NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  last_seen_at DATETIME(3) NULL,
+  UNIQUE KEY swc_sessions_token_key (token_hash),
+  KEY swc_sessions_customer_idx (customer_id),
+  CONSTRAINT swc_sessions_customer_fk FOREIGN KEY (customer_id) REFERENCES swc_customers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

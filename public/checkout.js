@@ -1,5 +1,6 @@
 // SWC — Checkout em etapas: sacola → entrega → dados → Pix.
-// Preço, frete e pedido são sempre recalculados no servidor. Dados pessoais só em memória.
+// Preço, frete e pedido são sempre recalculados no servidor. Dados pessoais ficam em memória; só vão para a conta
+// do cliente se ele entrou e deixou marcado "Salvar na minha conta".
 (() => {
   "use strict";
   const S = window.SWC;
@@ -21,6 +22,7 @@
   let payMethod = "pix";
   let brick = null, brickAmount = null;
   let busy = false;
+  let conta = null;         // conta do cliente (se entrou), para preencher e salvar dados
 
   const ERR = {
     checkout_disabled: "O pagamento ainda não está disponível.",
@@ -130,6 +132,7 @@
     const next = Number(b.dataset.next);
     if (next === 3 && !validateShipping()) return;
     if (next === 4 && !validateData()) return;
+    if (next === 4) salvarNaConta();
     go(next);
   }));
 
@@ -330,7 +333,8 @@
       passo(false, "Envio", "Quando sair para entrega, você recebe as informações pelo e-mail.");
     }
     const voltar = Object.assign(S.el("a", "p-btn", "Voltar à loja"), { href: "/" });
-    box.replaceChildren(ico, S.el("p", "c-ref", "PEDIDO " + reference), S.el("h3", "", "Pedido confirmado."), passos, voltar);
+    const acompanhar = Object.assign(S.el("a", "g-link c-follow", conta ? "Acompanhar na minha conta →" : "Crie sua conta com este e-mail para acompanhar →"), { href: "/conta.html#pedidos" });
+    box.replaceChildren(ico, S.el("p", "c-ref", "PEDIDO " + reference), S.el("h3", "", "Pedido confirmado."), passos, voltar, acompanhar);
     box.classList.add("is-paid"); box.hidden = false;
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -432,10 +436,43 @@
   }
   document.querySelectorAll('input[name="pay"]').forEach(r => r.addEventListener("change", () => {
     payMethod = r.value;
+    if (conta && $("#f-save").checked) contaPost("perfil", { profile: { preferredPayment: payMethod } });
     const cartao = payMethod === "card";
     $("#c-pix-actions").hidden = cartao; $("#c-card").hidden = !cartao; $("#c-pay-msg").textContent = "";
     if (cartao) montarCartao(); else desmontarCartao();
   }));
+
+  // ---------- Conta do cliente ----------
+  function contaPost(action, body) {
+    return fetch("/api/conta", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ action, ...body }) }).catch(() => null);
+  }
+  function salvarNaConta() {
+    if (!conta || !$("#f-save").checked) return;
+    contaPost("perfil", { profile: { name: val("#f-name"), phone: val("#f-phone"), document: val("#f-cpf") } });
+    contaPost("endereco", { address: { postalCode: digits(val("#f-cep")), street: val("#f-street"), number: val("#f-number"), complement: val("#f-complement"), district: val("#f-district"), city: val("#f-city"), state: val("#f-state").toUpperCase() } });
+  }
+  async function carregarConta() {
+    try {
+      const r = await fetch("/api/conta", { credentials: "same-origin", cache: "no-store" });
+      if (r.status === 401) { $("#c-account-hint").hidden = false; return; }
+      if (!r.ok) return;
+      conta = await r.json();
+    } catch (_) { return; }
+    const p = conta.profile || {};
+    const por = (id, v, ev) => { const i = $(id); if (i && !i.value && v) { i.value = v; if (ev) i.dispatchEvent(new Event("input")); } };
+    por("#f-name", p.name); por("#f-email", p.email); por("#f-phone", p.phone, true); por("#f-cpf", p.document, true);
+    const a = (conta.addresses || []).find(x => x.isDefault) || (conta.addresses || [])[0];
+    if (a && !val("#f-cep")) {
+      $("#f-cep").value = a.postalCode.replace(/(\d{5})(\d{3})/, "$1-$2");
+      por("#f-street", a.street); por("#f-number", a.number); por("#f-complement", a.complement); por("#f-district", a.district); por("#f-city", a.city); por("#f-state", a.state);
+      $("#c-address").hidden = false;
+    }
+    $("#c-save").hidden = false;
+  }
+  function preferirPagamento() {
+    const pref = conta?.profile?.preferredPayment;
+    if (pref === "card" && cardKey) { const r = document.querySelector('input[name="pay"][value="card"]'); if (r && !r.checked) { r.checked = true; payMethod = "card"; $("#c-pix-actions").hidden = true; $("#c-card").hidden = false; } }
+  }
 
   // ---------- Início ----------
   async function init() {
@@ -445,6 +482,7 @@
     S.writeCart(cart);
     renderItems();
     go(1);
+    const contaPronta = carregarConta();
     try {
       const r = await fetch("/api/mercadopago-readiness", { cache: "no-store" }).then(x => x.json());
       const live = r?.checkoutEnabled === true, test = !live && r?.testCheckoutEnabled === true;
@@ -455,6 +493,7 @@
       $("#c-test-note").hidden = !test;
     } catch (_) { testEnabled = false; $("#c-test-note").hidden = true; }
     if (!testEnabled) { $("#c-pay").disabled = true; $("#c-pay").textContent = "Pagamento em preparação"; }
+    await contaPronta; preferirPagamento();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2416">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="Swamp Chill">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="https://swampchill.com.br/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=20261211a">
+  <link rel="stylesheet" href="/gallery.css?v=20261211a">
+  <link rel="stylesheet" href="/pages.css?v=20261211a">
+  <link rel="stylesheet" href="/site.css?v=20261211a">
+  <link rel="stylesheet" href="/conta.css?v=20261211a">
+  <link rel="stylesheet" href="/mobile.css?v=20261211a">
+  <title>Minha conta — Swamp Chill</title>
+  <meta name="robots" content="noindex">
+  <script defer src="/swc-core.js?v=20261211a"></script>
+  <script defer src="/conta.js?v=20261211a"></script>
+  <script defer src="/site.js?v=20261211a"></script>
+</head>
+<body class="p-page a-page">
+  <a class="skip-link" href="#conteudo">Ir para conteúdo</a>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="site-header g-header" id="topo">
+    <a class="g-brand" href="/" aria-label="Swamp Chill, início">
+      <img src="/assets/swamp-chill-lettering.webp" alt="Swamp Chill" width="320" height="186">
+    </a>
+    <nav class="g-nav" id="g-nav" aria-label="Navegação principal">
+      <a href="/#colecao">Coleções</a><a href="/sobre.html">Sobre</a><a href="/#manifesto">Essência</a><a href="/#contato">Próximo drop</a>
+    </nav>
+    <div class="g-actions">
+      <span class="g-est">EST 2026</span>
+      <a class="bag-trigger" href="/checkout.html" aria-label="Sacola e checkout">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l-1.2 12H5.7L4.5 8Zm4-1V6a3.5 3.5 0 0 1 7 0v1"/></svg>
+        <span>Sacola</span><span class="bag-count" data-bag-count>0</span>
+      </a>
+      <button class="g-menu" type="button" aria-controls="g-nav" aria-expanded="false" aria-label="Abrir menu"><i></i><i></i></button>
+    </div>
+  </header>
+
+  <main id="conteudo" class="a-main">
+    <p class="a-loading" id="a-loading">Carregando…</p>
+
+    <section class="a-login" id="a-login" hidden aria-labelledby="a-login-t">
+      <p class="g-kicker">SUA CONTA</p>
+      <h1 id="a-login-t">Entre no <em>pântano.</em></h1>
+      <p class="a-lead">Sem senha: mandamos um código para o seu e-mail. Com a conta, seus dados e endereços ficam prontos para a próxima compra e você acompanha cada pedido.</p>
+      <form class="a-form" id="a-form-email" novalidate>
+        <label class="c-field">E-mail<input id="a-email" type="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
+        <button class="p-btn" type="submit" id="a-send">Receber código</button>
+      </form>
+      <form class="a-form" id="a-form-code" hidden novalidate>
+        <p class="a-sent" id="a-sent"></p>
+        <label class="c-field">Código de 6 dígitos<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+        <button class="p-btn" type="submit" id="a-enter">Entrar</button>
+        <div class="a-row"><button class="a-link" type="button" id="a-resend">Reenviar código</button><button class="a-link" type="button" id="a-change">Trocar e-mail</button></div>
+      </form>
+      <p class="c-msg" id="a-login-msg" role="status"></p>
+    </section>
+
+    <section class="a-dash" id="a-dash" hidden>
+      <header class="a-head">
+        <div><p class="g-kicker">SUA CONTA</p><h1 id="a-hello">Olá.</h1><p class="a-mail" id="a-mail"></p></div>
+        <button class="a-link" type="button" id="a-logout">Sair</button>
+      </header>
+      <nav class="a-tabs" role="tablist" aria-label="Seções da conta">
+        <button role="tab" type="button" data-tab="pedidos" aria-selected="true">Pedidos</button>
+        <button role="tab" type="button" data-tab="dados" aria-selected="false">Dados</button>
+        <button role="tab" type="button" data-tab="enderecos" aria-selected="false">Endereços</button>
+        <button role="tab" type="button" data-tab="pagamento" aria-selected="false">Pagamento</button>
+      </nav>
+
+      <div class="a-panel" data-panel="pedidos" role="tabpanel">
+        <div id="a-orders"></div>
+        <p class="a-note">Aparecem aqui os pedidos feitos com o e-mail desta conta.</p>
+      </div>
+
+      <div class="a-panel" data-panel="dados" role="tabpanel" hidden>
+        <form class="a-form a-grid" id="a-form-data" novalidate>
+          <label class="c-field a-span2">Nome completo<input id="d-name" autocomplete="name" maxlength="120"></label>
+          <label class="c-field a-span2">E-mail<input id="d-email" type="email" readonly></label>
+          <label class="c-field">Telefone com DDD<input id="d-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15"></label>
+          <label class="c-field">CPF<input id="d-cpf" inputmode="numeric" maxlength="14"></label>
+          <div class="a-span2 a-actions"><button class="p-btn" type="submit">Salvar dados</button><p class="c-msg" id="d-msg" role="status"></p></div>
+        </form>
+      </div>
+
+      <div class="a-panel" data-panel="enderecos" role="tabpanel" hidden>
+        <ul class="a-addrs" id="a-addrs"></ul>
+        <button class="p-btn p-btn-ghost" type="button" id="a-add-addr">Adicionar endereço</button>
+        <form class="a-form a-grid" id="a-form-addr" hidden novalidate>
+          <input type="hidden" id="e-id">
+          <label class="c-field">Nome do endereço <small>(opcional)</small><input id="e-label" maxlength="40" placeholder="Casa, trabalho…"></label>
+          <label class="c-field">CEP<input id="e-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
+          <label class="c-field a-span2">Rua<input id="e-street" autocomplete="address-line1" maxlength="120"></label>
+          <label class="c-field">Número<input id="e-number" maxlength="12"></label>
+          <label class="c-field">Complemento <small>(opcional)</small><input id="e-complement" autocomplete="address-line2" maxlength="60"></label>
+          <label class="c-field">Bairro<input id="e-district" maxlength="80"></label>
+          <label class="c-field">Cidade<input id="e-city" autocomplete="address-level2" maxlength="80"></label>
+          <label class="c-field">UF<input id="e-state" autocomplete="address-level1" maxlength="2"></label>
+          <label class="c-consent a-span2"><input type="checkbox" id="e-default"> Usar como endereço principal</label>
+          <div class="a-span2 a-actions"><button class="p-btn" type="submit">Salvar endereço</button><button class="a-link" type="button" id="e-cancel">Cancelar</button><p class="c-msg" id="e-msg" role="status"></p></div>
+        </form>
+      </div>
+
+      <div class="a-panel" data-panel="pagamento" role="tabpanel" hidden>
+        <p class="a-lead">Forma de pagamento que já vem marcada no checkout:</p>
+        <div class="c-options a-pay" role="radiogroup" aria-label="Forma de pagamento preferida">
+          <label class="c-option"><input type="radio" name="a-pay" value="pix"><span class="c-option-t"><strong>Pix</strong><small>Aprovação na hora.</small></span></label>
+          <label class="c-option"><input type="radio" name="a-pay" value="card"><span class="c-option-t"><strong>Cartão</strong><small>Crédito ou débito, até 12x.</small></span></label>
+        </div>
+        <p class="c-msg" id="p-msg" role="status"></p>
+        <p class="a-note">Os dados do cartão não ficam guardados no site: por segurança, o cartão é digitado no ambiente do Mercado Pago em cada compra. Nome, CPF e telefone ficam salvos na aba Dados.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="g-footer">
+    <nav class="g-foot-nav" aria-label="Institucional">
+      <a href="/sobre.html">Sobre</a><a href="/faq.html">Perguntas frequentes</a><a href="/trocas.html">Trocas e devoluções</a><a href="/privacidade.html">Privacidade</a><a href="/contato.html">Contato</a>
+    </nav>
+    <img src="/assets/swamp-chill-lettering.webp" alt="Swamp Chill" width="320" height="186" loading="lazy">
+    <span>QUALIDADE RAIZ. EXCLUSIVIDADE REAL.</span>
+    <span>© 2026 SWC · EST 2026 <span class="g-foot-social" data-foot-social></span></span>
+    <p class="g-foot-doc" data-legal-doc hidden></p>
+  </footer>
+
+</body>
+</html>

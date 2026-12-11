@@ -153,3 +153,11 @@ a.contact-card:hover{border-color:var(--g-gold);background:rgba(21,64,42,.7)}
   .p-story-text{font-size:17px}
   .p-fold summary{font-size:18px}
 }
+
+/* Conta: link no topo e aviso no checkout */
+.g-account{display:inline-flex;align-items:center;gap:8px;color:var(--g-ivory);font:600 11px var(--g-sans);letter-spacing:.12em;text-transform:uppercase}
+.g-account svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.g-account:hover{color:var(--g-gold)}
+.c-account{font-size:13px;color:var(--g-mute);margin:6px 0 0}
+.c-account a{color:var(--g-gold);border-bottom:1px solid currentColor}
+@media (max-width:760px){.g-account span{display:none}}

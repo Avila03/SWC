@@ -1,0 +1,14 @@
+/* SWC — Página da peça viva (ver peca-vivo.js) */
+.p-stage.pv-on{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--pv-tom,#0f2b1b) 70%,#3c6a46) 0,var(--pv-tom,#0f2b1b) 62%,#081a10 100%);transition:background .9s ease}
+.pv-sea{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.pv-relics{position:absolute;inset:0;pointer-events:none}
+.pv-back{z-index:0}.pv-front{z-index:3}
+.pv-relic{position:absolute;left:0;top:0;will-change:transform,opacity}
+.pv-relic svg{display:block;width:100%;height:100%;overflow:visible}
+.p-stage.pv-on .p-main-img{will-change:transform,opacity;transform-origin:50% 55%}
+.p-stage.pv-on.swap .p-main-img{animation:none}
+.p-stage.pv-on .p-num{z-index:4}
+.pv-hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:500 10px var(--g-sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(239,232,214,.55);z-index:4;pointer-events:none;transition:opacity .6s}
+.pv-hint.gone{opacity:0}
+.p-stage.is-look .pv-sea,.p-stage.is-look .pv-relics,.p-stage.is-look .pv-hint{display:none}
+@media (max-width:760px){.pv-hint{bottom:14px;font-size:9px}}
