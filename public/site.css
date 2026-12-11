@@ -161,3 +161,4 @@ a.contact-card:hover{border-color:var(--g-gold);background:rgba(21,64,42,.7)}
 .c-account{font-size:13px;color:var(--g-mute);margin:6px 0 0}
 .c-account a{color:var(--g-gold);border-bottom:1px solid currentColor}
 @media (max-width:760px){.g-account span{display:none}}
+@media (max-width:1180px){.g-actions .g-est{display:none}}
