@@ -9,6 +9,10 @@
 .a-form .p-btn{justify-self:start}
 .a-grid{grid-template-columns:1fr 1fr;gap:16px 18px}
 .a-span2{grid-column:1/-1}
+.a-hint{margin:-6px 0 0;color:var(--g-mute);font-size:12px}
+.a-mode{margin:0 0 22px}
+.a-pass-form{margin-top:44px;padding-top:30px;border-top:1px solid var(--g-hair)}
+.a-sub{font:400 26px var(--g-serif);margin:0}
 .a-sent{margin:0;color:var(--g-ivory);font-size:14px;line-height:1.6}
 .a-row{display:flex;gap:22px}
 .a-link{background:none;border:0;padding:0;color:var(--g-gold);font:600 11px var(--g-sans);letter-spacing:.2em;text-transform:uppercase;cursor:pointer;border-bottom:1px solid transparent}
@@ -61,3 +65,4 @@
   .a-track li span{font-size:9.5px}
   .a-addr{flex-direction:column}.a-addr-acts{justify-content:flex-start}
 }
+.a-form > .a-link{justify-self:start}

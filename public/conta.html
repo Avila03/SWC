@@ -14,17 +14,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261211a">
-  <link rel="stylesheet" href="/gallery.css?v=20261211a">
-  <link rel="stylesheet" href="/pages.css?v=20261211a">
-  <link rel="stylesheet" href="/site.css?v=20261211a">
-  <link rel="stylesheet" href="/conta.css?v=20261211a">
-  <link rel="stylesheet" href="/mobile.css?v=20261211a">
+  <link rel="stylesheet" href="/styles.css?v=20261211b">
+  <link rel="stylesheet" href="/gallery.css?v=20261211b">
+  <link rel="stylesheet" href="/pages.css?v=20261211b">
+  <link rel="stylesheet" href="/site.css?v=20261211b">
+  <link rel="stylesheet" href="/conta.css?v=20261211b">
+  <link rel="stylesheet" href="/mobile.css?v=20261211b">
   <title>Minha conta — Swamp Chill</title>
   <meta name="robots" content="noindex">
-  <script defer src="/swc-core.js?v=20261211a"></script>
-  <script defer src="/conta.js?v=20261211a"></script>
-  <script defer src="/site.js?v=20261211a"></script>
+  <script defer src="/swc-core.js?v=20261211b"></script>
+  <script defer src="/conta.js?v=20261211b"></script>
+  <script defer src="/site.js?v=20261211b"></script>
 </head>
 <body class="p-page a-page">
   <a class="skip-link" href="#conteudo">Ir para conteúdo</a>
@@ -52,16 +52,42 @@
     <section class="a-login" id="a-login" hidden aria-labelledby="a-login-t">
       <p class="g-kicker">SUA CONTA</p>
       <h1 id="a-login-t">Entre no <em>pântano.</em></h1>
-      <p class="a-lead">Sem senha: mandamos um código para o seu e-mail. Com a conta, seus dados e endereços ficam prontos para a próxima compra e você acompanha cada pedido.</p>
-      <form class="a-form" id="a-form-email" novalidate>
-        <label class="c-field">E-mail<input id="a-email" type="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
-        <button class="p-btn" type="submit" id="a-send">Receber código</button>
+      <p class="a-lead">Com a conta, seus dados e endereços ficam prontos para a próxima compra e você acompanha cada pedido.</p>
+      <nav class="a-tabs a-mode" role="tablist" aria-label="Entrar ou criar conta">
+        <button role="tab" type="button" data-mode="entrar" aria-selected="true">Entrar</button>
+        <button role="tab" type="button" data-mode="criar" aria-selected="false">Criar conta</button>
+      </nav>
+
+      <form class="a-form" id="a-form-login" novalidate>
+        <label class="c-field">E-mail<input id="l-email" type="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
+        <label class="c-field">Senha<input id="l-pass" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <button class="p-btn" type="submit" id="l-btn">Entrar</button>
+        <button class="a-link" type="button" id="l-forgot">Esqueci minha senha</button>
       </form>
+
+      <form class="a-form" id="a-form-new" hidden novalidate>
+        <label class="c-field">E-mail<input id="n-email" type="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
+        <label class="c-field">Senha<input id="n-pass" type="password" autocomplete="new-password" maxlength="128" required></label>
+        <label class="c-field">Repita a senha<input id="n-pass2" type="password" autocomplete="new-password" maxlength="128" required></label>
+        <p class="a-hint">Mínimo de 8 caracteres, com letras e números.</p>
+        <button class="p-btn" type="submit" id="n-btn">Criar conta</button>
+      </form>
+
+      <form class="a-form" id="a-form-forgot" hidden novalidate>
+        <p class="a-sent">Informe o e-mail da conta. Mandamos um código para você criar uma senha nova.</p>
+        <label class="c-field">E-mail<input id="f-email" type="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
+        <button class="p-btn" type="submit" id="f-btn">Enviar código</button>
+        <button class="a-link" type="button" data-back>Voltar para entrar</button>
+      </form>
+
       <form class="a-form" id="a-form-code" hidden novalidate>
         <p class="a-sent" id="a-sent"></p>
         <label class="c-field">Código de 6 dígitos<input id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
-        <button class="p-btn" type="submit" id="a-enter">Entrar</button>
-        <div class="a-row"><button class="a-link" type="button" id="a-resend">Reenviar código</button><button class="a-link" type="button" id="a-change">Trocar e-mail</button></div>
+        <label class="c-field" id="r-pass-wrap" hidden>Senha nova<input id="r-pass" type="password" autocomplete="new-password" maxlength="128"></label>
+        <label class="c-field" id="r-pass2-wrap" hidden>Repita a senha nova<input id="r-pass2" type="password" autocomplete="new-password" maxlength="128"></label>
+        <p class="a-hint" id="r-hint" hidden>Mínimo de 8 caracteres, com letras e números.</p>
+        <button class="p-btn" type="submit" id="a-enter">Confirmar</button>
+        <div class="a-row"><button class="a-link" type="button" id="a-resend">Reenviar código</button><button class="a-link" type="button" data-back>Voltar</button></div>
       </form>
       <p class="c-msg" id="a-login-msg" role="status"></p>
     </section>
@@ -90,6 +116,13 @@
           <label class="c-field">Telefone com DDD<input id="d-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15"></label>
           <label class="c-field">CPF<input id="d-cpf" inputmode="numeric" maxlength="14"></label>
           <div class="a-span2 a-actions"><button class="p-btn" type="submit">Salvar dados</button><p class="c-msg" id="d-msg" role="status"></p></div>
+        </form>
+        <form class="a-form a-grid a-pass-form" id="a-form-pass" novalidate>
+          <h2 class="a-span2 a-sub" id="s-title">Senha</h2>
+          <label class="c-field a-span2" id="s-cur-wrap">Senha atual<input id="s-cur" type="password" autocomplete="current-password" maxlength="128"></label>
+          <label class="c-field">Senha nova<input id="s-new" type="password" autocomplete="new-password" maxlength="128"></label>
+          <label class="c-field">Repita a senha nova<input id="s-new2" type="password" autocomplete="new-password" maxlength="128"></label>
+          <div class="a-span2 a-actions"><button class="p-btn p-btn-ghost" type="submit">Alterar senha</button><p class="c-msg" id="s-msg" role="status"></p></div>
         </form>
       </div>
 

@@ -1,7 +1,8 @@
 // SWC — Conta do cliente.
 // GET: dados da conta (perfil, endereços, pedidos) ou 401.
-// POST { action }: "codigo" (envia código ao e-mail), "entrar", "sair", "perfil", "endereco", "remover-endereco".
-// Só JSON, mesma origem; sessão em cookie HttpOnly. Nunca registra e-mail, código ou token em logs.
+// POST { action }: "entrar" (e-mail e senha), "codigo" (código para confirmar o e-mail ou redefinir a senha),
+// "cadastrar", "redefinir", "senha" (trocar), "sair", "perfil", "endereco", "remover-endereco".
+// Só JSON, mesma origem; sessão em cookie HttpOnly. Nunca registra e-mail, senha, código ou token em logs.
 "use strict";
 const C = require("../lib/conta-server");
 const usage = new Map();
@@ -44,10 +45,20 @@ module.exports = async function handler(req, res) {
       }
       case "entrar": {
         if (limited(req, 3)) return res.status(429).json({ error: "too_many_requests" });
-        const token = await C.entrar(b.email, b.code);
+        const token = await C.entrar(b.email, b.password);
         res.setHeader("Set-Cookie", C.cookieSessao(req, token));
         return res.status(200).json({ ok: true });
       }
+      case "cadastrar":
+      case "redefinir": {
+        if (limited(req, 3)) return res.status(429).json({ error: "too_many_requests" });
+        const token = await C.definirSenhaComCodigo(b.email, b.code, b.password, b.action === "cadastrar" ? "cadastro" : "redefinir");
+        res.setHeader("Set-Cookie", C.cookieSessao(req, token));
+        return res.status(200).json({ ok: true });
+      }
+      case "senha":
+        if (limited(req, 3)) return res.status(429).json({ error: "too_many_requests" });
+        return res.status(200).json(await C.trocarSenha(req, b.current, b.password));
       case "sair":
         await C.sair(req);
         res.setHeader("Set-Cookie", C.cookieSair(req));

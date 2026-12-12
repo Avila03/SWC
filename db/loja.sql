@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS swc_order_events (
   CONSTRAINT swc_order_events_order_fk FOREIGN KEY (order_id) REFERENCES swc_orders(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------- Contas de cliente (login por código no e-mail; sem senha guardada) ----------
+-- ---------- Contas de cliente (e-mail e senha; código por e-mail só para confirmar o e-mail e redefinir a senha) ----------
 -- Os pedidos de uma conta são os feitos com o mesmo e-mail (o código prova que a pessoa é dona dele).
 -- Cartão nunca é guardado aqui.
 
@@ -186,4 +186,14 @@ CREATE TABLE IF NOT EXISTS swc_sessions (
   UNIQUE KEY swc_sessions_token_key (token_hash),
   KEY swc_sessions_customer_idx (customer_id),
   CONSTRAINT swc_sessions_customer_fk FOREIGN KEY (customer_id) REFERENCES swc_customers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Senha da conta (scrypt com sal próprio); travas contra tentativas repetidas.
+CREATE TABLE IF NOT EXISTS swc_customer_credentials (
+  customer_id CHAR(36) NOT NULL PRIMARY KEY,
+  password_hash VARCHAR(255) NOT NULL,
+  failed_logins INT NOT NULL DEFAULT 0,
+  locked_until DATETIME(3) NULL,
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  CONSTRAINT swc_customer_credentials_customer_fk FOREIGN KEY (customer_id) REFERENCES swc_customers(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
