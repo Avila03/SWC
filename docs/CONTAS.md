@@ -11,3 +11,10 @@
 - **Checkout:** com a conta aberta, os campos vêm preenchidos e, com "Salvar na minha conta" marcado, dados e endereço são salvos ao avançar para o pagamento.
 - **API:** `api/conta.js` (GET = conta; POST `action`: entrar, codigo, cadastrar, redefinir, senha, sair, perfil, endereco, remover-endereco). Lógica em `lib/conta-server.js`; tabelas em `db/loja.sql` (criadas sozinhas ao iniciar).
 - **Teste local sem e-mail:** `SWC_DEV_LOGIN=1` devolve o código na resposta (nunca definir na hospedagem).
+
+# Cupons
+- **Cadastro:** SWC Central → Mais → Cupons (`central_cupons`). Tipos: % nas peças, R$ no pedido (abatido das peças) e frete grátis. Peças nunca ficam abaixo de R$ 1,00.
+- **No site:** campo "Cupom de desconto" no resumo do checkout, ou link `swampchill.com.br/?cupom=CODIGO` (guarda o código e o checkout aplica sozinho). Prévia em `api/cupom.js`; o desconto de verdade é recalculado em `swc_create_order`.
+- **1 uso por cliente:** mesmo e-mail, CPF ou conta. Conta pedido pago ou aguardando pagamento há menos de 1 hora.
+- **Registro:** `swc_order_coupons` (pedido, cupom, desconto nas peças e no frete, conta logada). `swc_orders.discount_cents` guarda o desconto total.
+- **Relatório:** Central lê `central_cupons_usos` (usos, clientes, se têm conta na loja e comissão do dono). O dono do cupom não tem acesso.

@@ -301,3 +301,16 @@ a.product-visual{display:block}
   .c-method{grid-template-columns:auto auto 1fr;}
   .c-method b{grid-column:3;text-align:left}
 }
+
+/* cupom no resumo do checkout */
+.c-coupon{margin:0 0 18px;padding:16px 0 0;border-top:1px solid var(--g-hair)}
+.c-coupon-l{display:block;font:700 9.5px var(--g-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--g-mute);margin-bottom:8px}
+.c-coupon-row{display:flex;gap:8px}
+.c-coupon-row input{flex:1;min-width:0;min-height:44px;padding:0 12px;background:rgba(11,36,22,.7);border:1px solid var(--g-hair);color:var(--g-ivory);font:600 14px var(--g-sans);letter-spacing:.12em;text-transform:uppercase}
+.c-coupon-row input:focus{outline:none;border-color:var(--g-gold)}
+.c-coupon-row .p-btn{min-height:44px;padding:0 16px}
+.c-coupon-on{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0;padding:10px 12px;border:1px dashed rgba(176,151,50,.6);color:var(--g-gold);font:600 12px var(--g-sans);letter-spacing:.06em}
+.c-coupon-x{background:none;border:0;color:var(--g-mute);font:600 10px var(--g-sans);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-decoration:underline}
+.c-coupon-msg{margin:8px 0 0;font-size:12px;color:var(--g-mute)}
+.c-coupon-msg:empty{display:none}
+#t-disc{color:var(--g-gold)}

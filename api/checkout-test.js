@@ -13,6 +13,7 @@ const { dbRpc, dbRequest, isConfigured: databaseConfigured } = require("../lib/d
 const crypto = require("crypto");
 const { createPixOrder, createCardOrder, getOrder, isConfigured: mpConfigured } = require("../lib/mercadopago-server");
 const { aplicarOrder } = require("../lib/pagamentos");
+const { idDaSessao } = require("../lib/conta-server");
 
 const UF = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
 const usage = new Map();
@@ -94,7 +95,13 @@ function validateInput(input) {
     card = { token: c.token, paymentMethodId: c.paymentMethodId, paymentTypeId: c.paymentTypeId, installments };
   }
 
-  return { idempotencyKey, name, email, phone, cpf, cep, address, service, items: input.items, method, card };
+  let coupon = null;
+  if (input.coupon != null && input.coupon !== "") {
+    coupon = typeof input.coupon === "string" && /^[A-Za-z0-9_-]{3,30}$/.test(input.coupon.trim()) ? input.coupon.trim().toUpperCase() : null;
+    if (!coupon) return { error: "coupon_invalid" };
+  }
+
+  return { idempotencyKey, name, email, phone, cpf, cep, address, service, items: input.items, method, card, coupon };
 }
 
 // Mensagem para o cliente a partir do motivo da recusa do cartão (sem dados do cartão).
@@ -184,7 +191,10 @@ const handlerFor = (env) => async function handler(req, res) {
 
     // 2. Pedido transacional e idempotente no banco (MySQL).
     stage = "order";
+    const customerId = input.coupon ? await idDaSessao(req) : null;
     const order = await dbRpc("swc_create_order", {
+      coupon_code: input.coupon,
+      customer_id: customerId,
       idempotency_key: input.idempotencyKey,
       environment: env,
       customer_name: input.name,
@@ -271,6 +281,7 @@ const handlerFor = (env) => async function handler(req, res) {
     // Sem dados pessoais nos logs: só etapa e códigos curtos.
     console.error(env === "production" ? "checkout_failed" : "checkout_test_failed", stage, error?.message, error?.status || null, error?.code || null, error?.detail || "");
     if (error?.name === "AbortError") return respond(res, 504, { error: "upstream_timeout", phase: stage });
+    if (stage === "order" && (error?.code === "coupon_invalid" || error?.code === "coupon_used")) return respond(res, 409, { error: error.code });
     if (stage === "card" && error?.message === "mp_card_failed" && error.status >= 400 && error.status < 500) {
       const motivo = motivoRecusa(error.detail || error.code);
       return respond(res, 402, { error: "card_rejected", message: motivo.titulo + " " + motivo.dica, reason: motivo });

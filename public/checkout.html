@@ -14,16 +14,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261211a">
-  <link rel="stylesheet" href="/gallery.css?v=20261211a">
-  <link rel="stylesheet" href="/pages.css?v=20261211a">
-  <link rel="stylesheet" href="/site.css?v=20261211a">
-  <link rel="stylesheet" href="/mobile.css?v=20261211a">
+  <link rel="stylesheet" href="/styles.css?v=20261211c">
+  <link rel="stylesheet" href="/gallery.css?v=20261211c">
+  <link rel="stylesheet" href="/pages.css?v=20261211c">
+  <link rel="stylesheet" href="/site.css?v=20261211c">
+  <link rel="stylesheet" href="/mobile.css?v=20261211c">
   <title>Checkout — Swamp Chill</title>
   <meta name="robots" content="noindex">
-  <script defer src="/swc-core.js?v=20261211a"></script>
-  <script defer src="/checkout.js?v=20261211a"></script>
-  <script defer src="/site.js?v=20261211a"></script>
+  <script defer src="/swc-core.js?v=20261211c"></script>
+  <script defer src="/checkout.js?v=20261211c"></script>
+  <script defer src="/site.js?v=20261211c"></script>
 </head>
 <body class="p-page c-page">
   <a class="skip-link" href="#conteudo">Ir para conteúdo</a>
@@ -125,8 +125,15 @@
         <img class="c-seal" src="/assets/swc-emblema.webp" alt="" width="640" height="634">
         <p class="g-kicker">RESUMO</p>
         <ul class="c-mini" id="c-mini"></ul>
+        <form class="c-coupon" id="c-coupon" novalidate>
+          <label class="c-coupon-l" for="f-coupon">Cupom de desconto</label>
+          <div class="c-coupon-row"><input id="f-coupon" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO"><button class="p-btn p-btn-ghost" type="submit" id="c-coupon-btn">Aplicar</button></div>
+          <p class="c-coupon-on" id="c-coupon-on" hidden><span id="c-coupon-txt"></span><button type="button" class="c-coupon-x" id="c-coupon-x">Remover</button></p>
+          <p class="c-coupon-msg" id="c-coupon-msg" role="status"></p>
+        </form>
         <dl class="c-totals">
           <dt>Subtotal</dt><dd id="t-sub">—</dd>
+          <dt id="t-disc-l" hidden>Desconto</dt><dd id="t-disc" hidden>—</dd>
           <dt>Frete</dt><dd id="t-ship">a calcular</dd>
           <dt class="c-total">Total</dt><dd class="c-total" id="t-total">—</dd>
         </dl>

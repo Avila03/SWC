@@ -107,6 +107,12 @@
   }
   contaLink();
 
+  // Link de divulgação com cupom (swampchill.com.br/?cupom=CODIGO): guarda o código para o checkout aplicar sozinho
+  try {
+    const q = new URLSearchParams(location.search).get("cupom");
+    if (q && /^[A-Za-z0-9_-]{3,30}$/.test(q)) localStorage.setItem("swc_cupom", q.toUpperCase());
+  } catch (_) {}
+
   function start(site) {
     renderContacts(site); renderFooter(site); renderCountdown(site); renderLookbook(site); renderInstagram(site);
   }

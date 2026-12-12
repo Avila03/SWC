@@ -22,9 +22,12 @@
   let payMethod = "pix";
   let brick = null, brickAmount = null;
   let busy = false;
-  let conta = null;         // conta do cliente (se entrou), para preencher e salvar dados
+  let conta = null;
+  let cupom = null;         // { code, label, piecesDiscountCents, freeShipping } — prévia; o servidor recalcula no pedido         // conta do cliente (se entrou), para preencher e salvar dados
 
   const ERR = {
+    coupon_invalid: "Cupom inválido ou encerrado.",
+    coupon_used: "Este cupom já foi usado com este e-mail, CPF ou conta.",
     checkout_disabled: "O pagamento ainda não está disponível.",
     consent_required: "Marque a autorização para continuar.",
     invalid_card: "Confira os dados do cartão.",
@@ -79,7 +82,46 @@
     S.writeCart(cart);
     invalidateQuote();
     renderItems();
+    if (cupom) aplicarCupom(cupom.code, true);
   }
+
+  // ---------- Cupom ----------
+  function descontoCents() {
+    if (!cupom) return 0;
+    return Math.min(cupom.piecesDiscountCents, Math.max(0, subtotal() - 100)) + (cupom.freeShipping && service ? service.priceCents : 0);
+  }
+  function mostrarCupom() {
+    const on = !!cupom;
+    $("#c-coupon-on").hidden = !on; $("#f-coupon").closest(".c-coupon-row").hidden = on;
+    if (on) $("#c-coupon-txt").textContent = cupom.code + " · " + cupom.label;
+    renderSummary();
+  }
+  async function aplicarCupom(codigo, silencioso) {
+    const msg = $("#c-coupon-msg"); if (!silencioso) msg.textContent = "";
+    const code = String(codigo || "").trim().toUpperCase();
+    if (!code) return;
+    if (!/^[A-Z0-9_-]{3,30}$/.test(code)) { if (!silencioso) msg.textContent = ERR.coupon_invalid; return; }
+    const btn = $("#c-coupon-btn"); btn.disabled = true;
+    try {
+      const r = await fetch("/api/cupom", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+        body: JSON.stringify({ code, items: cart, email: val("#f-email"), cpf: digits(val("#f-cpf")) }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.code) {
+        cupom = d; try { localStorage.setItem("swc_cupom", d.code); } catch (_) {}
+        msg.textContent = silencioso ? "" : "Cupom aplicado.";
+      } else {
+        const tinha = !!cupom; cupom = null;
+        if (d.error === "coupon_invalid" || d.error === "coupon_used") { try { localStorage.removeItem("swc_cupom"); } catch (_) {} }
+        if (!silencioso || tinha) msg.textContent = ERR[d.error] || "Não foi possível conferir o cupom agora.";
+      }
+    } catch (_) { if (!silencioso) msg.textContent = "Sem conexão para conferir o cupom."; }
+    finally { btn.disabled = false; mostrarCupom(); attempt = { key: null, fp: null }; remontarCartao(); }
+  }
+  $("#c-coupon").addEventListener("submit", e => { e.preventDefault(); aplicarCupom($("#f-coupon").value); });
+  $("#f-coupon").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""); });
+  $("#c-coupon-x").addEventListener("click", () => { cupom = null; try { localStorage.removeItem("swc_cupom"); } catch (_) {} $("#c-coupon-msg").textContent = ""; $("#f-coupon").value = ""; attempt = { key: null, fp: null }; mostrarCupom(); remontarCartao(); });
+  // o formulário do cartão leva o valor: se o total mudou com o cupom, monta de novo
+  function remontarCartao() { if (payMethod === "card" && brick && brickAmount !== totalCents()) montarCartao(); }
 
   // ---------- Resumo ----------
   function renderSummary() {
@@ -97,8 +139,11 @@
     }));
     const sub = subtotal();
     $("#t-sub").textContent = S.money(sub);
-    $("#t-ship").textContent = service ? (service.priceCents ? S.money(service.priceCents) : "Grátis") : "a calcular";
-    $("#t-total").textContent = S.money(sub + (service ? service.priceCents : 0));
+    const des = descontoCents();
+    $("#t-disc-l").hidden = $("#t-disc").hidden = !des;
+    $("#t-disc").textContent = "− " + S.money(des);
+    $("#t-ship").textContent = service ? (service.priceCents && !(cupom && cupom.freeShipping) ? S.money(service.priceCents) : "Grátis") : (cupom && cupom.freeShipping ? "Grátis com o cupom" : "a calcular");
+    $("#t-total").textContent = S.money(totalCents());
   }
 
   // ---------- Etapas ----------
@@ -132,7 +177,7 @@
     const next = Number(b.dataset.next);
     if (next === 3 && !validateShipping()) return;
     if (next === 4 && !validateData()) return;
-    if (next === 4) salvarNaConta();
+    if (next === 4) { salvarNaConta(); if (cupom) aplicarCupom(cupom.code, true); }
     go(next);
   }));
 
@@ -238,7 +283,7 @@
     if (!validateShipping()) return go(2);
     if (!validateData()) return go(3);
     if (!$("#f-consent").checked) { msg.textContent = ERR.consent_required; return; }
-    const fp = JSON.stringify([cart, digits(val("#f-cep")), service.service]);
+    const fp = JSON.stringify([cart, digits(val("#f-cep")), service.service, cupom ? cupom.code : ""]);
     if (!attempt.key || attempt.fp !== fp) attempt = { key: crypto.randomUUID(), fp };
     busy = true; const btn = $("#c-pay"); btn.disabled = true; btn.textContent = "Gerando Pix…"; msg.textContent = "";
     try {
@@ -248,7 +293,7 @@
           idempotencyKey: attempt.key, consent: true,
           customer: { name: val("#f-name"), email: val("#f-email"), phone: val("#f-phone"), cpf: val("#f-cpf") },
           address: { cep: digits(val("#f-cep")), street: val("#f-street"), number: val("#f-number"), complement: val("#f-complement") || null, district: val("#f-district"), city: val("#f-city"), state: val("#f-state").toUpperCase() },
-          shippingService: service.service, items: cart
+          shippingService: service.service, items: cart, coupon: cupom ? cupom.code : null
         })
       });
       const d = await r.json().catch(() => ({}));
@@ -256,6 +301,7 @@
       if (r.status === 422 || r.status === 409) attempt = { key: null, fp: null };
       avisoErro(ERR[d.error] || "Não foi possível gerar o Pix agora.", ERR[d.error] ? "" : "Tente de novo em instantes.");
       if (d.error === "shipping_option_changed") { invalidateQuote(); go(2); }
+      if (d.error === "coupon_invalid" || d.error === "coupon_used") { cupom = null; mostrarCupom(); $("#c-coupon-msg").textContent = ERR[d.error]; }
     } catch (_) {
       msg.textContent = "Falha de conexão. Tente de novo; o mesmo pedido será reaproveitado.";
     } finally { busy = false; btn.disabled = false; btn.textContent = "Gerar Pix"; }
@@ -347,7 +393,7 @@
   new MutationObserver(atualizarPrecos).observe($("#t-total"), { childList: true, characterData: true, subtree: true });
 
   // ---------- Cartão (Card Payment Brick do Mercado Pago) ----------
-  const totalCents = () => lines().reduce((t, l) => t + l.product.priceCents * l.quantity, 0) + (service ? service.priceCents : 0);
+  const totalCents = () => subtotal() + (service ? service.priceCents : 0) - descontoCents();
   function carregarSdk() {
     if (window.MercadoPago) return Promise.resolve();
     return new Promise((ok, erro) => {
@@ -402,7 +448,7 @@
           card: { token: formData.token, paymentMethodId: formData.payment_method_id, paymentTypeId: additionalData?.paymentTypeId || formData.payment_type_id || "credit_card", installments: Number(formData.installments) || 1 },
           customer: { name: val("#f-name"), email: val("#f-email"), phone: val("#f-phone"), cpf: val("#f-cpf") },
           address: { cep: digits(val("#f-cep")), street: val("#f-street"), number: val("#f-number"), complement: val("#f-complement") || null, district: val("#f-district"), city: val("#f-city"), state: val("#f-state").toUpperCase() },
-          shippingService: service.service, items: cart
+          shippingService: service.service, items: cart, coupon: cupom ? cupom.code : null
         })
       });
       d = await r.json().catch(() => ({}));
@@ -414,6 +460,7 @@
     if (d.reason?.titulo) avisoErro(d.reason.titulo, d.reason.dica);
     else avisoErro(ERR[d.error] || "Não foi possível pagar com o cartão.", "Tente de novo ou pague com Pix.");
     if (d.error === "shipping_option_changed") { invalidateQuote(); go(2); }
+    if (d.error === "coupon_invalid" || d.error === "coupon_used") { cupom = null; mostrarCupom(); $("#c-coupon-msg").textContent = ERR[d.error]; }
     await desmontarCartao(); montarCartao();
   }
   function fecharPagamento() {
@@ -483,6 +530,7 @@
     renderItems();
     go(1);
     const contaPronta = carregarConta();
+    try { const salvo = localStorage.getItem("swc_cupom"); if (salvo && cart.length) { $("#f-coupon").value = salvo; aplicarCupom(salvo, true); } } catch (_) {}
     try {
       const r = await fetch("/api/mercadopago-readiness", { cache: "no-store" }).then(x => x.json());
       const live = r?.checkoutEnabled === true, test = !live && r?.testCheckoutEnabled === true;

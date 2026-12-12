@@ -147,6 +147,7 @@
       const ul = el("ul", "a-items");
       o.items.forEach(i => { const li = el("li"); li.append(el("span", "", i.quantity + "× " + i.name + (i.color || i.size ? " · " + [i.color, i.size].filter(Boolean).join(" · ") : "")), el("b", "", money(i.unitCents * i.quantity))); ul.append(li); });
       const fr = el("li"); fr.append(el("span", "", "Frete" + (o.shippingService ? " · " + o.shippingService : "")), el("b", "", o.shippingCents ? money(o.shippingCents) : "—")); ul.append(fr);
+      if (o.discountCents) { const dl = el("li"); dl.append(el("span", "", "Desconto (cupom)"), el("b", "", "− " + money(o.discountCents))); ul.append(dl); }
       det.append(ul);
       if (o.address) det.append(el("p", "a-addr-line", "Entrega: " + [o.address.street + ", " + o.address.number, o.address.complement, o.address.district, o.address.city + "/" + o.address.state].filter(Boolean).join(" · ")));
       if (o.payment) det.append(el("p", "a-addr-line", "Pagamento: " + (o.payment.method === "card" ? "Cartão" : "Pix")));

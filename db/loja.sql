@@ -197,3 +197,16 @@ CREATE TABLE IF NOT EXISTS swc_customer_credentials (
   updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   CONSTRAINT swc_customer_credentials_customer_fk FOREIGN KEY (customer_id) REFERENCES swc_customers(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Cupom usado em cada pedido (os cupons são cadastrados no SWC Central, tabela central_cupons).
+CREATE TABLE IF NOT EXISTS swc_order_coupons (
+  order_id CHAR(36) NOT NULL PRIMARY KEY,
+  coupon_id CHAR(36) NOT NULL,
+  coupon_code VARCHAR(30) NOT NULL,
+  discount_cents INT NOT NULL DEFAULT 0,
+  shipping_discount_cents INT NOT NULL DEFAULT 0,
+  customer_id CHAR(36) NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY swc_order_coupons_coupon_idx (coupon_id),
+  CONSTRAINT swc_order_coupons_order_fk FOREIGN KEY (order_id) REFERENCES swc_orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
