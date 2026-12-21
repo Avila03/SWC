@@ -4,7 +4,8 @@
   const S = window.SWC;
   const $ = s => document.querySelector(s);
   const params = new URLSearchParams(location.search);
-  const id = params.get("p");
+  const fromPath = location.pathname.match(/^\/camiseta-oversized-([a-z0-9-]+)$/);
+  const id = fromPath ? fromPath[1] : params.get("p");
 
   function notFound() {
     $("#produto").replaceChildren(S.el("p", "p-loading", "Peça não encontrada."), Object.assign(S.el("a", "g-link", "Voltar às coleções →"), { href: "/#colecao" }));
@@ -19,21 +20,8 @@
     const siblings = data.products.filter(p => p.collection === product.collection && !p.hidden);
     const number = "Nº " + String(Math.max(0, siblings.indexOf(product)) + 1).padStart(2, "0");
 
-    document.title = product.name + " — Swamp Chill";
-    // Metadados da peça (busca e compartilhamento)
-    const desc = product.name + " · " + (product.category || "Streetwear") + " da coleção " + (collection ? collection.name : "SWC") + ". " + S.money(product.priceCents) + ". Feita sob demanda.";
-    document.querySelector('meta[name="description"]')?.setAttribute("content", desc);
-    document.querySelector('meta[property="og:title"]')?.setAttribute("content", product.name + " — Swamp Chill");
+    // Título, descrição, canonical e dados estruturados já vêm prontos do servidor (lib/seo-server.js).
     $("#crumb-collection").href = "/#colecao=" + encodeURIComponent(product.collection || "");
-    const firstPhoto = S.photo(product, S.colorsOf(product)[0], "back");
-    const ld = document.createElement("script"); ld.type = "application/ld+json";
-    ld.textContent = JSON.stringify({
-      "@context": "https://schema.org", "@type": "Product", name: product.name, category: product.category || undefined,
-      brand: { "@type": "Brand", name: "Swamp Chill" },
-      image: firstPhoto ? new URL(firstPhoto, location.origin).href : undefined,
-      offers: { "@type": "Offer", priceCurrency: "BRL", price: (product.priceCents / 100).toFixed(2), url: location.href.split("&")[0] }
-    });
-    document.head.append(ld);
     $("#crumb-collection").textContent = collection ? collection.name : "Coleção";
     $("#crumb-name").textContent = product.name;
 
@@ -248,7 +236,7 @@
     const others = siblings.filter(p => p.id !== product.id);
     if (others.length) {
       $("#mais-grid").replaceChildren(...others.map(p => {
-        const a = S.el("a", "p-more-card"); a.href = "/produto.html?p=" + encodeURIComponent(p.id);
+        const a = S.el("a", "p-more-card"); a.href = "/camiseta-oversized-" + encodeURIComponent(p.id);
         const fig = S.el("div", "p-more-img");
         const src = S.photo(p, S.colorsOf(p)[0], "back");
         if (src) { const img = S.el("img"); img.src = src; img.alt = ""; img.loading = "lazy"; img.onerror = () => { img.remove(); fig.append(S.el("span", "", "Imagem em breve")); }; fig.append(img); }

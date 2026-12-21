@@ -314,3 +314,4 @@ a.product-visual{display:block}
 .c-coupon-msg{margin:8px 0 0;font-size:12px;color:var(--g-mute)}
 .c-coupon-msg:empty{display:none}
 #t-disc{color:var(--g-gold)}
+.p-ssr{display:grid;gap:12px;max-width:520px;margin:0 auto}.p-ssr img{width:100%;height:auto}.p-ssr .p-price{color:var(--g-gold,#B09732)}

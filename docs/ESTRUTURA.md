@@ -1,6 +1,6 @@
 # Estrutura do site (16/11/2026)
 
-- `public/` — tudo que o navegador recebe: `index.html` (vitrine), `produto.html?p=<id>` (peça), `checkout.html`, `404.html`, CSS, JS e `assets/`.
+- `public/` — tudo que o navegador recebe: `index.html` (vitrine), `produto.html` (modelo da peça, servido em `/camiseta-oversized-<id>`), `checkout.html`, `404.html`, CSS, JS e `assets/`.
 - `api/` — funções do servidor (catálogo, frete, checkout de teste, estado do pedido, webhook, readiness).
 - `lib/`, `data/`, `docs/` — só no servidor/repositório; não são mais servidos como arquivos do site.
 - `vercel.json` — cabeçalhos de segurança (CSP, nosniff, frame, referrer) e cache de `assets/`.
@@ -22,3 +22,13 @@ Se um novo script inline for adicionado a uma página, atualizar o hash em `Cont
 - `public/site.json`: contatos (WhatsApp, Instagram, e-mail), responsável/CNPJ, data do próximo drop (ISO, ex. `2027-01-15T20:00:00-03:00`), fotos do lookbook (`[{ "src": "/assets/lookbook/1.webp", "alt": "...", "legenda": "..." }]`) e posts do Instagram (`[{ "src": "...", "link": "..." }]`). Campo `null` ou lista vazia = o site mostra "em breve".
 - `data/catalog.json` → `models["Camiseta Oversized"]`: ficha técnica, guia de medidas (P/M/G) e cuidados, tirados da ficha oficial da Gubo. `story` em cada produto = texto de "A história" (parágrafos separados por linha em branco).
 - Páginas institucionais (sobre, faq, trocas, privacidade, contato) são geradas por `tools/paginas.py` a partir do `404.html`.
+
+## Busca e compartilhamento (20/12/2026)
+- `lib/seo-server.js` (usado pelo `server.js`):
+  - `www.swampchill.com.br` → `https://swampchill.com.br` (301). Endereço oficial em `SITE_ORIGIN` (padrão `https://swampchill.com.br`).
+  - `/sitemap.xml` gerado do catálogo (páginas institucionais + peças visíveis, com imagem). Citado no `robots.txt`.
+  - Peça em `/camiseta-oversized-<id>`: título, descrição, canonical, og:*, JSON-LD (Product + Breadcrumb) e nome/preço/foto já no HTML; o `produto.js` monta o resto por cima.
+  - `/produto.html?p=<id>` antigo → 301 para o endereço novo (mantém `?cor=`).
+- Páginas institucionais e home têm `<link rel="canonical">` (também no `tools/paginas.py`).
+- Prévia de link por peça: `public/assets/og/<id>.jpg` (1200×630). Ao criar ou trocar foto de peça, rodar `python3 tools/og.py`.
+- Depois de publicar: enviar `https://swampchill.com.br/sitemap.xml` no Google Search Console.

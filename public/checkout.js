@@ -57,7 +57,7 @@
     } else {
       list.replaceChildren(...ls.map(l => {
         const li = S.el("li", "c-item");
-        const fig = S.el("a", "c-item-img"); fig.href = "/produto.html?p=" + encodeURIComponent(l.product.id) + "&cor=" + encodeURIComponent(l.variant.color || "");
+        const fig = S.el("a", "c-item-img"); fig.href = "/camiseta-oversized-" + encodeURIComponent(l.product.id) + "?cor=" + encodeURIComponent(l.variant.color || "");
         const src = S.photo(l.product, l.variant.color, "back");
         if (src) { const img = S.el("img"); img.src = src; img.alt = ""; img.onerror = () => img.remove(); fig.append(img); }
         const meta = S.el("div", "c-item-meta");

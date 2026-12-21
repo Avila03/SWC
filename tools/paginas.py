@@ -11,6 +11,8 @@ def page(slug, title, desc, body, index=True):
     s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', s)
     s = s.replace('<meta name="robots" content="noindex">\n', "" if index else '<meta name="robots" content="noindex">\n')
     s = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{title} — Swamp Chill">', s)
+    if index:
+        s = s.replace("</title>\n", f'</title>\n  <link rel="canonical" href="https://swampchill.com.br/{slug}.html">\n  <meta property="og:url" content="https://swampchill.com.br/{slug}.html">\n', 1)
     s = re.sub(r'  <main id="conteudo" class="p-main p-404">.*?</main>', f'  <main id="conteudo" class="p-main doc">\n{body}\n  </main>', s, flags=re.S)
     (PUB / f"{slug}.html").write_text(s)
     print("ok", slug)

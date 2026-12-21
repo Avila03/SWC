@@ -14,6 +14,7 @@ const crypto = require("crypto");
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, "public");
 const API_DIR = path.join(ROOT, "api");
+const seo = require("./lib/seo-server");
 const MAX_BODY = 1024 * 1024; // 1 MB
 
 // Variáveis de ambiente opcionais num arquivo .env (nunca versionado). O painel da hospedagem tem prioridade.
@@ -91,6 +92,20 @@ function sendNotFound(req, res) {
   res.statusCode = 404; res.setHeader("Content-Type", "text/plain; charset=utf-8"); return res.end("Not Found");
 }
 
+// Resposta gerada na hora (sitemap, página da peça), comprimida como os arquivos estáticos.
+function sendText(req, res, status, type, text, cache) {
+  let body = Buffer.from(text);
+  res.setHeader("Content-Type", type);
+  res.setHeader("Cache-Control", cache);
+  res.setHeader("Vary", "Accept-Encoding");
+  const accept = String(req.headers["accept-encoding"] || "");
+  if (/\bbr\b/.test(accept)) { body = zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }); res.setHeader("Content-Encoding", "br"); }
+  else if (/\bgzip\b/.test(accept)) { body = zlib.gzipSync(body); res.setHeader("Content-Encoding", "gzip"); }
+  res.statusCode = status;
+  res.setHeader("Content-Length", body.length);
+  return req.method === "HEAD" ? res.end() : res.end(body);
+}
+
 // ---------- Funções da API (formato Vercel) ----------
 const handlers = new Map();
 for (const name of fs.readdirSync(API_DIR)) {
@@ -166,6 +181,9 @@ const server = http.createServer(async (req, res) => {
   let url;
   try { url = new URL(req.url, "http://localhost"); } catch { res.statusCode = 400; return res.end(); }
   const pathname = url.pathname;
+  // Endereço único: www → swampchill.com.br (301), antes de qualquer outra coisa.
+  const toHost = seo.hostRedirect(req);
+  if (toHost) { res.statusCode = 301; res.setHeader("Location", toHost); return res.end(); }
   applyHeaderRules(res, pathname);
   // Igual ao Vercel: HSTS em toda resposta servida por HTTPS (o SSL da hospedagem informa via x-forwarded-proto).
   if (String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https" || req.socket.encrypted) {
@@ -178,6 +196,14 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.statusCode = 405; res.setHeader("Allow", "GET, HEAD"); return res.end();
+  }
+  // Busca: sitemap gerado do catálogo e página da peça já montada no servidor.
+  if (pathname === "/sitemap.xml") return sendText(req, res, 200, "application/xml; charset=utf-8", seo.sitemap(), "public, max-age=3600");
+  const legacy = seo.legacyProductRedirect(url);
+  if (legacy) { res.statusCode = 301; res.setHeader("Location", legacy); return res.end(); }
+  if (pathname.startsWith(seo.PRODUCT_PREFIX)) {
+    const html = seo.renderProduct(PUBLIC_DIR, pathname.slice(seo.PRODUCT_PREFIX.length));
+    return html ? sendText(req, res, 200, "text/html; charset=utf-8", html, "public, max-age=0, must-revalidate") : sendNotFound(req, res);
   }
   const found = resolveStatic(pathname);
   return found ? sendStatic(req, res, found, 200) : sendNotFound(req, res);

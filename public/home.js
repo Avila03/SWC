@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
 
   function card(product, index, collectionName) {
-    const href = "/produto.html?p=" + encodeURIComponent(product.id);
+    const href = "/camiseta-oversized-" + encodeURIComponent(product.id);
     const colors = S.colorsOf(product);
     const sizes = [...new Set(product.variants.map(v => v.size).filter(Boolean))].sort((a, b) => S.rank(a) - S.rank(b));
     const number = "Nº " + String(index + 1).padStart(2, "0");
