@@ -162,3 +162,7 @@ a.contact-card:hover{border-color:var(--g-gold);background:rgba(21,64,42,.7)}
 .c-account a{color:var(--g-gold);border-bottom:1px solid currentColor}
 @media (max-width:760px){.g-account span{display:none}}
 @media (max-width:1180px){.g-actions .g-est{display:none}}
+/* Topo: Conta e Sacola só com o ícone (o nome fica para leitores de tela) */
+.g-account span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a.bag-trigger span:not(.bag-count){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.g-account,a.bag-trigger{position:relative;min-width:44px;justify-content:center}
