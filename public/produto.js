@@ -72,7 +72,9 @@
     // ----- Informações e escolhas -----
     const info = S.el("div", "p-info");
     info.append(S.el("p", "p-kicker", number + " · " + (collection ? collection.name : "SWC").toUpperCase()));
-    info.append(S.el("h1", "p-title", product.name));
+    const h1 = S.el("h1", "p-title", product.name); const fit = S.fitLabel(product);
+    if (fit) h1.append(" ", S.el("em", "fit-tag", fit.toLowerCase()));
+    info.append(h1);
     info.append(S.el("p", "p-price", S.money(product.priceCents)));
     info.append(S.el("p", "p-pay", "Pix ou cartão em até 12x · frete calculado no checkout"));
 

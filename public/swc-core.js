@@ -20,6 +20,8 @@
       return node;
     },
     rank: size => { const i = SIZE_ORDER.indexOf(String(size || "").toUpperCase()); return i < 0 ? 99 : i; },
+    // Modelagem para mostrar junto do nome: "Camiseta Oversized" → "Oversized"
+    fitLabel: p => { const m = String((p && p.model) || "").replace(/^Camiseta\s+/i, "").trim(); return m && m.toLowerCase() !== "camiseta" ? m : ""; },
     colorHex: name => COLOR_HEX[String(name || "").toLowerCase()] || "#777",
 
     readCart() {

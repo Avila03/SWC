@@ -305,3 +305,10 @@ body{background:var(--g-deep)}
 .g-collection .own-photo{outline-color:rgba(176,151,50,.55);z-index:0}
 .g-collection .product-visual.own-photo::after{content:"";position:absolute;inset:12px;border:1px solid rgba(176,151,50,.5);pointer-events:none;z-index:2}
 @media(max-width:760px){.g-collection .product-visual.own-photo::after{inset:7px}}
+/* Modelagem junto do nome (oversized / tradicional) e abas de modelagem */
+.fit-tag{font:italic 400 .62em var(--g-serif);color:var(--g-gold);letter-spacing:.02em;margin-left:.15em;white-space:nowrap}
+.p-title .fit-tag{font-size:.42em;vertical-align:.35em}
+.g-model-tabs{margin-top:-6px}
+.g-tab[disabled]{cursor:default;opacity:.7}
+.g-tab[disabled]:hover{color:var(--g-mute)}
+.product-card.off-model{display:none}

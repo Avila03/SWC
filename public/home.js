@@ -12,6 +12,7 @@
 
     const el = S.el("article", "product-card");
     el.dataset.collection = product.collection || "";
+    el.dataset.model = product.model || "";
 
     const visual = S.el("a", "product-visual visual-tee");
     visual.href = href;
@@ -41,7 +42,10 @@
     const info = S.el("div", "product-info");
     const details = S.el("div", "product-details");
     details.append(S.el("span", "product-number", number + " · " + String(collectionName || "SWC").toUpperCase()));
-    const title = S.el("a", "card-link"); title.href = href; title.append(S.el("h3", "", product.name));
+    const title = S.el("a", "card-link"); title.href = href;
+    const h3 = S.el("h3", "", product.name); const fit = S.fitLabel(product);
+    if (fit) h3.append(" ", S.el("em", "fit-tag", fit.toLowerCase()));
+    title.append(h3);
     details.append(title);
     const sheet = S.el("dl", "product-sheet");
     const row = (t, v) => sheet.append(S.el("dt", "", t), S.el("dd", "", v));
@@ -69,6 +73,7 @@
     const cards = [];
     for (const g of groups) products.filter(p => !p.hidden && (valid.length ? p.collection === g.id : true)).forEach((p, i) => cards.push(card(p, i, g.name)));
     grid.replaceChildren(...cards);
+    modelagem(products, valid);
     if (groups.length < 2) return;
 
     const select = (id, focus) => {
@@ -103,6 +108,43 @@
     select(first.id);
     if (!hadHash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (_) { /* ok */ } }
     else if (wanted) $("#colecao").scrollIntoView();
+  }
+
+  // Modelagens: Oversized e Tradicional. A aba sem peças aparece como "em breve".
+  // O título da seção mostra a coleção (kicker) e a modelagem escolhida.
+  const MODELAGENS = [
+    { model: "Camiseta Oversized", label: "Oversized", lead: "modelagem ampla." },
+    { model: "Camiseta Tradicional", label: "Tradicional", lead: "modelagem clássica." }
+  ];
+  function modelagem(products, collections) {
+    const tabs = $(".g-model-tabs"), grid = $(".products"), title = $("#col-title"), kicker = $("#colecao .g-section-head .g-kicker");
+    const visible = products.filter(p => !p.hidden);
+    const cols = collections.filter(c => visible.some(p => p.collection === c.id));
+    if (kicker && cols.length === 1) kicker.textContent = cols[0].name.toUpperCase();
+    const known = new Set(MODELAGENS.map(m => m.model));
+    const list = MODELAGENS.concat([...new Set(visible.map(p => p.model).filter(m => m && !known.has(m)))].map(m => ({ model: m, label: m.replace(/^Camiseta\s+/i, ""), lead: "" })));
+    const has = m => visible.some(p => (p.model || "Camiseta Oversized") === m.model);
+    if (!tabs || !list.some(has)) return;
+    const select = (m, focus) => {
+      tabs.querySelectorAll("[role=tab]").forEach(t => { const on = t.dataset.model === m.model; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+      grid.querySelectorAll(".product-card").forEach(c => { c.classList.toggle("off-model", (c.dataset.model || "Camiseta Oversized") !== m.model); });
+      if (title) { title.replaceChildren(m.label + " "); if (m.lead) title.append(S.el("em", "", "— " + m.lead)); }
+    };
+    const active = list.filter(has);
+    tabs.replaceChildren(...list.map(m => {
+      const tab = S.el("button", "g-tab", m.label); tab.type = "button"; tab.setAttribute("role", "tab"); tab.dataset.model = m.model;
+      if (!has(m)) { tab.disabled = true; tab.setAttribute("aria-disabled", "true"); tab.append(S.el("small", "", "Em breve")); }
+      else {
+        tab.addEventListener("click", () => select(m));
+        tab.addEventListener("keydown", e => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const i = active.indexOf(m); select(active[(i + (e.key === "ArrowRight" ? 1 : active.length - 1)) % active.length], true);
+        });
+      }
+      return tab;
+    }));
+    tabs.hidden = false;
+    select(active[0]);
   }
 
   async function init() {
