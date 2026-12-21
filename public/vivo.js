@@ -1,6 +1,6 @@
 // SWC — Site vivo (página inicial): a abertura vira água e, da água, nascem raízes em gravura que descem até a vitrine.
 // - Água: WebGL próprio, emblema nítido sob a superfície, ondas ao passar o cursor ou tocar; para quando sai da tela.
-// - Raízes: rede a bico de pena que cresce com a rolagem; a peça escolhida (cursor no computador, a mais central no celular)
+// - Raízes: rede a bico de pena que cresce ao descer a página e recolhe ao subir; a peça escolhida (cursor no computador, a mais central no celular)
 //   recebe uma raiz que prende a moldura, com um fio dourado.
 // - Quem pede menos movimento recebe tudo parado; sem WebGL, a abertura fica como antes.
 (() => {
@@ -101,7 +101,7 @@
   col.prepend(cv, top);
   const ctx = cv.getContext("2d"), tctx = top.getContext("2d");
   const INK = "#a58e3d", HATCH = "#7d6c2f", PAPER = "#0c2616";
-  let W, H, dpr = 1, raf = 0, trunk = [], net = [], cards = [], shown = 0, target = 0, drawnD = 0, clean = true, sel = null, flies = [], pulses = [], P = { x: -999, y: -999 }, narrow = false, ready = false;
+  let W, H, dpr = 1, raf = 0, trunk = [], net = [], cards = [], shown = 0, target = 0, drawnD = 0, clean = true, recolhe = 0, sel = null, flies = [], pulses = [], P = { x: -999, y: -999 }, narrow = false, ready = false;
   function bez(p0, p1, p2, p3, n){ const o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push({ x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x, y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y }); } return o; }
   function line(p, q, step = 5){ const n = Math.max(2, Math.round(Math.hypot(q.x - p.x, q.y - p.y) / step)), o = []; for (let k = 0; k <= n; k++) o.push({ x: p.x + (q.x - p.x) * k / n, y: p.y + (q.y - p.y) * k / n }); return o; }
   function measure(pts, d0 = 0){ let s = 0; return pts.map((p, i) => { if (i) s += Math.hypot(p.x - pts[i-1].x, p.y - pts[i-1].y); return { x: p.x, y: p.y, s, d: d0 + s }; }); }
@@ -183,7 +183,7 @@
       c.wrapL = wrap(-1); c.wrapR = wrap(1);
     });
     if (!flies.length) flies = Array.from({ length: narrow ? 8 : 14 }, () => ({ x: Math.random() * W, y: Math.random() * H * .5, vx: 0, vy: 0, ph: Math.random() * 6.28 }));
-    ready = true; target = Math.max(shown, progress()); if (reduce) shown = target = 1; drawnD = 0;
+    ready = true; target = progress(); if (reduce) shown = target = 1; drawnD = 0;
   }
   function progress(){ const R = col.getBoundingClientRect(), vh = innerHeight; return Math.max(0, Math.min(1, (vh * 1.05 - R.top) / (R.height - vh * .1))); }
   const trunkW = s => { const topW = narrow ? 13 : 20, midW = narrow ? 5 : 7.5, end = narrow ? 2.6 : 3.6, k = trunk.bandS || 300; return s < k ? topW + (midW - topW) * Math.pow(s / k, .7) : midW + (end - midW) * ((s - k) / Math.max(1, len(trunk) - k)); };
@@ -197,6 +197,10 @@
     shown += (target - shown) * (reduce ? 1 : .07); if (Math.abs(target - shown) < .0015) shown = target;
     const D = len(trunk) * shown * 1.04;
     if (D > drawnD + .5) { drawNet(D, Math.max(0, drawnD)); drawnD = D; clean = false; }
+    else if (D < drawnD - .5) {
+      // subindo a página: a raiz recolhe junto (redesenha do zero, no máximo a cada 2 quadros)
+      if (!(++recolhe & 1) || shown === target) { drawNet(D, 0); drawnD = D; clean = shown === target; }
+    }
     else if (!clean && shown === target) { drawNet(D, 0); clean = true; }
     tctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.clearRect(0, 0, W, H);
     for (const c of cards) {
@@ -231,7 +235,7 @@
   col.addEventListener("pointermove", e => { const R = col.getBoundingClientRect(); P.x = e.clientX - R.left; P.y = e.clientY - R.top; });
   col.addEventListener("pointerleave", () => { P.x = P.y = -999; });
   addEventListener("swc:ripple", () => { if (!reduce) pulses.push({ t0: performance.now() }); });
-  addEventListener("scroll", () => { if (ready) target = Math.max(target, progress()); if (!tick) tick = requestAnimationFrame(() => { tick = 0; autoPick(); }); }, { passive: true });
+  addEventListener("scroll", () => { if (ready && !reduce) target = progress(); if (!tick) tick = requestAnimationFrame(() => { tick = 0; autoPick(); }); }, { passive: true });
   let rb = 0; const rebuild = () => { clearTimeout(rb); rb = setTimeout(() => { build(); autoPick(); }, 120); };
   new ResizeObserver(rebuild).observe(col);
   new MutationObserver(rebuild).observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
