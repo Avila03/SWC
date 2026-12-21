@@ -200,23 +200,23 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/all-in/preto-costas.webp?v=20261130r",
-          "front": "/assets/pecas/all-in/preto-frente.webp?v=20261130r"
+          "back": "/assets/pecas/all-in/preto-costas.webp?v=20261221a",
+          "front": "/assets/pecas/all-in/preto-frente.webp?v=20261221a"
         },
         "Cinza": {
-          "back": "/assets/pecas/all-in/cinza-costas.webp?v=20261130r",
-          "front": "/assets/pecas/all-in/cinza-frente.webp?v=20261130r"
+          "back": "/assets/pecas/all-in/cinza-costas.webp?v=20261221a",
+          "front": "/assets/pecas/all-in/cinza-frente.webp?v=20261221a"
         },
         "Verde Musgo": {
-          "back": "/assets/pecas/all-in/verde-musgo-costas.webp?v=20261130r",
-          "front": "/assets/pecas/all-in/verde-musgo-frente.webp?v=20261130r"
+          "back": "/assets/pecas/all-in/verde-musgo-costas.webp?v=20261221a",
+          "front": "/assets/pecas/all-in/verde-musgo-frente.webp?v=20261221a"
         }
       },
-      "story": ""
+      "story": "All In. Ficha na mesa, sem volta.\n\nDourado e verde na mesa, Ás e Rei na mão. Aposta alta não precisa de barulho.\n\nEstampa nas costas, emblema SWC no peito. Pra quem sabe o valor."
     },
     {
       "id": "anjo",
-      "name": "Anjo",
+      "name": "Finis Adest",
       "collection": "fixa",
       "category": "Camiseta Oversized",
       "model": "Camiseta Oversized",
@@ -224,25 +224,25 @@
       "priceStatus": "provisional",
       "active": true,
       "colors": [
-        "Cinza",
-        "Off-white"
+        "Off-white",
+        "Branco"
       ],
       "defaultColor": "Off-white",
       "imagesByColor": {
-        "Cinza": {
-          "back": "/assets/pecas/anjo/cinza-costas.webp?v=20261130r",
-          "front": "/assets/pecas/anjo/cinza-frente.webp?v=20261130r"
-        },
         "Off-white": {
-          "back": "/assets/pecas/anjo/off-white-costas.webp?v=20261130r",
-          "front": "/assets/pecas/anjo/off-white-frente.webp?v=20261130r"
+          "back": "/assets/pecas/anjo/off-white-costas.webp?v=20261221a",
+          "front": "/assets/pecas/anjo/off-white-frente.webp?v=20261221a"
+        },
+        "Branco": {
+          "back": "/assets/pecas/anjo/branco-costas.webp?v=20261221a",
+          "front": "/assets/pecas/anjo/branco-frente.webp?v=20261221a"
         }
       },
-      "story": ""
+      "story": "Finis Adest. Pulvis Es.\n\nO fim está perto e tudo vira pó. Asas abertas, ampulheta na mão. Quem entende o tempo não desperdiça nenhum.\n\nEstampa nas costas, emblema SWC no peito. Pra quem sabe o valor."
     },
     {
       "id": "drag",
-      "name": "Drag",
+      "name": "Dragão",
       "collection": "fixa",
       "category": "Camiseta Oversized",
       "model": "Camiseta Oversized",
@@ -256,15 +256,15 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/drag/preto-costas.webp",
-          "front": "/assets/pecas/drag/preto-frente.webp"
+          "back": "/assets/pecas/drag/preto-costas.webp?v=20261221a",
+          "front": "/assets/pecas/drag/preto-frente.webp?v=20261221a"
         },
         "Branco": {
-          "back": "/assets/pecas/drag/branco-costas.webp",
-          "front": "/assets/pecas/drag/branco-frente.webp"
+          "back": "/assets/pecas/drag/branco-costas.webp?v=20261221a",
+          "front": "/assets/pecas/drag/branco-frente.webp?v=20261221a"
         }
       },
-      "story": ""
+      "story": "冷静. Fogo por dentro, calma por fora.\n\nSangue-frio é a força que não precisa aparecer. Lua crescente, nuvens douradas e um dragão que sabe esperar.\n\nEstampa nas costas, emblema SWC no peito. Pra quem sabe o valor."
     },
     {
       "id": "pit-stop-33",
@@ -276,20 +276,30 @@
       "priceStatus": "provisional",
       "active": true,
       "colors": [
-        "Preto"
+        "Preto",
+        "Branco",
+        "Cinza"
       ],
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/pit-stop-33/preto-costas.webp?v=20261130r",
-          "front": "/assets/pecas/pit-stop-33/preto-frente.webp?v=20261130r"
+          "back": "/assets/pecas/pit-stop-33/preto-costas.webp?v=20261221a",
+          "front": "/assets/pecas/pit-stop-33/preto-frente.webp?v=20261221a"
+        },
+        "Branco": {
+          "back": "/assets/pecas/pit-stop-33/branco-costas.webp?v=20261221a",
+          "front": "/assets/pecas/pit-stop-33/branco-frente.webp?v=20261221a"
+        },
+        "Cinza": {
+          "back": "/assets/pecas/pit-stop-33/cinza-costas.webp?v=20261221a",
+          "front": "/assets/pecas/pit-stop-33/cinza-frente.webp?v=20261221a"
         }
       },
-      "story": ""
+      "story": "Tem equipe que corre atrás. A nossa já está no box.\n\nPneu trocado, macaco no chão e o 33 pronto pra voltar à pista. Swamp Chill Racing.\n\nEstampa nas costas, emblema SWC no peito."
     },
     {
       "id": "8-bits",
-      "name": "8 Bits",
+      "name": "Swamp City",
       "collection": "fixa",
       "category": "Camiseta Oversized",
       "model": "Camiseta Oversized",
@@ -302,11 +312,11 @@
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/8-bits/preto-costas.webp?v=20261130r",
-          "front": "/assets/pecas/8-bits/preto-frente.webp?v=20261130r"
+          "back": "/assets/pecas/8-bits/preto-costas.webp?v=20261221a",
+          "front": "/assets/pecas/8-bits/preto-frente.webp?v=20261221a"
         }
       },
-      "story": ""
+      "story": "Novo mapa desbloqueado: Swamp City.\n\nGráfico 8-bit, trilha de neon e o pântano como cenário.\n\nEstampa nas costas, emblema SWC no peito."
     },
     {
       "id": "different-frequencies-her",
@@ -318,17 +328,22 @@
       "priceStatus": "provisional",
       "active": true,
       "colors": [
-        "Branco"
+        "Branco",
+        "Preto"
       ],
       "defaultColor": "Branco",
       "imagesByColor": {
         "Branco": {
-          "back": "/assets/pecas/different-frequencies-her/branco-costas.webp?v=20261130r",
-          "front": "/assets/pecas/different-frequencies-her/branco-frente.webp?v=20261130r"
+          "back": "/assets/pecas/different-frequencies-her/branco-costas.webp?v=20261221a",
+          "front": "/assets/pecas/different-frequencies-her/branco-frente.webp?v=20261221a"
+        },
+        "Preto": {
+          "back": "/assets/pecas/different-frequencies-her/preto-costas.webp?v=20261221a",
+          "front": "/assets/pecas/different-frequencies-her/preto-frente.webp?v=20261221a"
         }
       },
       "lookbook": "/assets/pecas/different-frequencies-her/conjunto.webp",
-      "story": ""
+      "story": "Ela no café, ele nos discos.\n\nNão precisa estar na mesma sala pra estar no mesmo som. Café quente, abajur de lava e o disco que ela escolheu.\n\nDifferent Frequencies · Her. Estampa nas costas, emblema SWC no peito."
     },
     {
       "id": "different-frequencies-him",
@@ -340,17 +355,22 @@
       "priceStatus": "provisional",
       "active": true,
       "colors": [
-        "Branco"
+        "Branco",
+        "Preto"
       ],
       "defaultColor": "Branco",
       "imagesByColor": {
         "Branco": {
-          "back": "/assets/pecas/different-frequencies-him/branco-costas.webp?v=20261130r",
-          "front": "/assets/pecas/different-frequencies-him/branco-frente.webp?v=20261130r"
+          "back": "/assets/pecas/different-frequencies-him/branco-costas.webp?v=20261221a",
+          "front": "/assets/pecas/different-frequencies-him/branco-frente.webp?v=20261221a"
+        },
+        "Preto": {
+          "back": "/assets/pecas/different-frequencies-him/preto-costas.webp?v=20261221a",
+          "front": "/assets/pecas/different-frequencies-him/preto-frente.webp?v=20261221a"
         }
       },
       "lookbook": "/assets/pecas/different-frequencies-him/conjunto.webp",
-      "story": ""
+      "story": "Ele nos discos, ela no café.\n\nNão precisa estar na mesma sala pra estar no mesmo som. A lua na janela e o disco que ele escolheu, que por acaso é o mesmo.\n\nDifferent Frequencies · Him. Estampa nas costas, emblema SWC no peito."
     },
     {
       "id": "making-smoke",
@@ -362,20 +382,25 @@
       "priceStatus": "provisional",
       "active": true,
       "colors": [
+        "Off-white",
         "Branco"
       ],
-      "defaultColor": "Branco",
+      "defaultColor": "Off-white",
       "imagesByColor": {
+        "Off-white": {
+          "back": "/assets/pecas/making-smoke/off-white-costas.webp?v=20261221a",
+          "front": "/assets/pecas/making-smoke/off-white-frente.webp?v=20261221a"
+        },
         "Branco": {
-          "back": "/assets/pecas/making-smoke/branco-costas.webp?v=20261130r",
-          "front": "/assets/pecas/making-smoke/branco-frente.webp?v=20261130r"
+          "back": "/assets/pecas/making-smoke/branco-costas.webp?v=20261221a",
+          "front": "/assets/pecas/making-smoke/branco-frente.webp?v=20261221a"
         }
       },
-      "story": ""
+      "story": "Making Smoke and Not Trouble.\n\nO sol cai rosa no pântano, o jacaré cochila do lado e ninguém tem pressa de nada. Paz também é atitude.\n\nEstampa nas costas, emblema SWC no peito. Pra quem sabe o valor."
     },
     {
       "id": "overdriver",
-      "name": "Overdriver",
+      "name": "No Turning Back",
       "collection": "fixa",
       "category": "Camiseta Oversized",
       "model": "Camiseta Oversized",
@@ -384,20 +409,25 @@
       "active": true,
       "colors": [
         "Preto",
-        "Branco"
+        "Branco",
+        "Cinza"
       ],
       "defaultColor": "Preto",
       "imagesByColor": {
         "Preto": {
-          "back": "/assets/pecas/overdriver/preto-costas.webp?v=20261130r",
-          "front": "/assets/pecas/overdriver/preto-frente.webp?v=20261130r"
+          "back": "/assets/pecas/overdriver/preto-costas.webp?v=20261221a",
+          "front": "/assets/pecas/overdriver/preto-frente.webp?v=20261221a"
         },
         "Branco": {
-          "back": "/assets/pecas/overdriver/branco-costas.webp?v=20261130r",
-          "front": "/assets/pecas/overdriver/branco-frente.webp?v=20261130r"
+          "back": "/assets/pecas/overdriver/branco-costas.webp?v=20261221a",
+          "front": "/assets/pecas/overdriver/branco-frente.webp?v=20261221a"
+        },
+        "Cinza": {
+          "back": "/assets/pecas/overdriver/cinza-costas.webp?v=20261221a",
+          "front": "/assets/pecas/overdriver/cinza-frente.webp?v=20261221a"
         }
       },
-      "story": ""
+      "story": "Retrovisor é pra quem tem dúvida.\n\nA largada já foi. O que ficou pra trás virou fumaça. Quem sabe pra onde vai não precisa olhar.\n\nNo Turning Back. Estampa nas costas, emblema SWC no peito. Pra quem sabe o valor."
     },
     {
       "id": "teste",
