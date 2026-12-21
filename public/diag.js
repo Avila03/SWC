@@ -20,7 +20,7 @@
   }
   Promise.all([
     check("/", "vivo.js", "Página inicial (servidor)"),
-    check("/produto.html", "peca-vivo.js", "Página da peça (servidor)"),
+    check("/camiseta-oversized-all-in", "peca-vivo.js", "Página da peça (servidor)"),
     check("/site.js?v=20261211a", "contaLink", "site.js (link Conta)")
   ]).then(function () {
     // carrega os scripts do site nesta página: se algum não roda neste navegador, o erro aparece abaixo

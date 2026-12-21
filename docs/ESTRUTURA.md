@@ -1,6 +1,6 @@
 # Estrutura do site (16/11/2026)
 
-- `public/` — tudo que o navegador recebe: `index.html` (vitrine), `produto.html` (modelo da peça, servido em `/camiseta-oversized-<id>`), `checkout.html`, `404.html`, CSS, JS e `assets/`.
+- `public/` — tudo que o navegador recebe: `index.html` (vitrine), página da peça em `/camiseta-oversized-<id>` (modelo em `views/produto.html`, fora de `public/` porque a Hostinger entrega `public/` direto, sem o `server.js`), `checkout.html`, `404.html`, CSS, JS e `assets/`.
 - `api/` — funções do servidor (catálogo, frete, checkout de teste, estado do pedido, webhook, readiness).
 - `lib/`, `data/`, `docs/` — só no servidor/repositório; não são mais servidos como arquivos do site.
 - `vercel.json` — cabeçalhos de segurança (CSP, nosniff, frame, referrer) e cache de `assets/`.
@@ -28,6 +28,7 @@ Se um novo script inline for adicionado a uma página, atualizar o hash em `Cont
   - `www.swampchill.com.br` → `https://swampchill.com.br` (301). Endereço oficial em `SITE_ORIGIN` (padrão `https://swampchill.com.br`).
   - `/sitemap.xml` gerado do catálogo (páginas institucionais + peças visíveis, com imagem). Citado no `robots.txt`.
   - Peça em `/camiseta-oversized-<id>`: título, descrição, canonical, og:*, JSON-LD (Product + Breadcrumb) e nome/preço/foto já no HTML; o `produto.js` monta o resto por cima.
+  - `www` redireciona tudo menos `/api/*`. Arquivos que existem em `public/` saem direto da Hostinger (sem redirecionamento); o canonical resolve a duplicidade.
   - `/produto.html?p=<id>` antigo → 301 para o endereço novo (mantém `?cor=`).
 - Páginas institucionais e home têm `<link rel="canonical">` (também no `tools/paginas.py`).
 - Prévia de link por peça: `public/assets/og/<id>.jpg` (1200×630). Ao criar ou trocar foto de peça, rodar `python3 tools/og.py`.
